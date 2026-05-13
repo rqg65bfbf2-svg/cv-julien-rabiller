@@ -2635,7 +2635,7 @@ function ParallaxInterestCard({ interest, index, scrollYProgress }: { interest: 
           <p className="text-xs text-foreground/50 mt-1 leading-relaxed">{interest.description}</p>
         </div>
         {/* Back face */}
-        <div className={`interest-flip-back animated-border p-5 text-center ${colors.glow}`}>
+        <div className={`interest-flip-back animated-border p-5 text-center ${colors.glow}`} aria-hidden="true">
           <div className={`w-10 h-10 mx-auto rounded-xl ${colors.bg} flex items-center justify-center mb-2`}>
             <interest.icon className={`w-5 h-5 ${colors.text}`} />
           </div>
