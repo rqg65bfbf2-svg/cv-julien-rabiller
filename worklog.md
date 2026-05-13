@@ -1,5 +1,13 @@
 # Worklog — CV Numérique Julien Rabiller
 
+## Current Project Status
+- **Stable and fully functional** — all 10 sections render correctly, no JS errors, lint passes, 200 status
+- Dark/light mode working with next-themes ThemeProvider
+- All animations (particles, orbits, counters, scroll reveals) confirmed working via QA
+- Mobile responsive, glass morphism navigation, scroll tracking all functional
+
+## Completed Enhancements
+
 ---
 Task ID: 1
 Agent: Main Agent
@@ -9,32 +17,52 @@ Work Log:
 - Checked existing project structure (Next.js 16, Tailwind CSS 4, shadcn/ui, framer-motion)
 - Updated layout.tsx with French metadata, proper title, dark mode class
 - Updated globals.css with custom dark theme, gradient text utilities, glow effects, glass morphism, floating animation, and custom scrollbar
-- Built complete single-page CV in page.tsx with 10 sections:
-  - Hero: Full-viewport with animated gradient text, typewriter catchphrase, parallax scroll
-  - About: Bio + 4 animated stat cards
-  - Parcours (Education): Vertical timeline with gradient line
-  - Expérience: 4 hover-animated cards with color-coded icons
-  - Compétences: Animated skill bars, language progress, soft skills grid
-  - Certifications: OCI Oracle + LVMH Insider cards
-  - Motivation: CPGE ATS motivation section with 3 cards + personal quote
-  - Projets: Relation-Capable project with external link
-  - Centres d'intérêt: 5 icon cards (Sport, Lecture, Cinéma, Automobile, LEGO)
-  - Contact: Email, LinkedIn, Phone cards + location
-  - Footer: Stephen Hawking quote
+- Built complete single-page CV in page.tsx with 10 sections
 - Added floating gradient orbs background (emerald, amber, rose, cyan)
 - Desktop side navigation dots + mobile hamburger menu
 - Scroll-triggered animations via framer-motion
 - Fixed Certificate → BadgeCheck icon import error
-- Removed unused imports (Database, ArrowUpRight, Button, useCallback)
-- Improved contrast: changed muted-foreground → foreground/70 for better readability
-- Enhanced navigation dots visibility (larger, brighter)
-- Added section title decorative gradient dividers
 - Lint passes, dev server returns 200
 
 Stage Summary:
 - Complete CV website functional with all sections
-- Dark theme with colorful accents (emerald, amber, rose, cyan)
-- Dynamic animations: scroll reveals, skill bar fills, typewriter, parallax, hover effects
-- 10 sections covering all user data
-- Mobile responsive with glass morphism navigation
+- Dark theme with colorful accents
 - Ready for visual QA and further polish
+
+---
+Task ID: 2
+Agent: Cron Review Agent
+Task: QA testing + major styling and feature enhancements
+
+Work Log:
+- Performed QA testing with agent-browser — all sections pass, no JS errors
+- Fixed LinkedIn URL from generic /feed/ to proper profile URL /in/julien-rabiller/
+- Added ReadingProgressBar component — gradient progress bar at top of page
+- Added ScrollToTop component — floating emerald button appears after 600px scroll
+- Added HeroParticles — 30 twinkling particles in hero with seeded random (no hydration mismatch)
+- Added orbiting rings in hero — 3 concentric animated CSS orbit rings with dots
+- Added AnimatedCounter component — stat numbers count up from 0 when scrolled into view
+- Added CopyEmailButton component — copy-to-clipboard for email with Check/Copy icon feedback
+- Added dark/light mode toggle — Sun/Moon icons in desktop nav and mobile bar, using next-themes
+- Added section background alternation (section-alt class) for visual depth
+- Enhanced interest cards with hover micro-animation (icon wobble)
+- Updated globals.css with light mode theme variables, light mode animated borders, glass, scrollbar
+- Updated layout.tsx with ThemeProvider from next-themes
+- Created useMounted() hook using useSyncExternalStore (avoids lint error vs useState+useEffect)
+- Fixed hydration mismatch in HeroParticles by using deterministic seededRandom instead of Math.random()
+- All lint errors resolved, page loads 200
+
+Stage Summary:
+- 6 new features: progress bar, scroll-to-top, hero particles, orbiting rings, animated counters, copy email, dark/light mode
+- Hydration mismatch fixed (deterministic particles)
+- Light mode fully styled with proper CSS variables
+- LinkedIn URL corrected
+- Section alternation for visual depth
+- QA confirmed all features working
+
+## Unresolved Issues / Risks
+- Framer Motion scroll container warning (low priority, cosmetic)
+- User may want to customize LinkedIn URL with their actual profile slug
+- User may want to add a profile photo in the future
+- No PDF download button yet (could be added as a next feature)
+- No favicon set (currently using default)

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -18,9 +19,6 @@ export const metadata: Metadata = {
   description: "CV numérique de Julien Rabiller — Candidature CPGE ATS. Là où la curiosité rencontre l'ambition.",
   keywords: ["Julien Rabiller", "CV", "CPGE ATS", "BTS NDRC", "alternance"],
   authors: [{ name: "Julien Rabiller" }],
-  icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
-  },
   openGraph: {
     title: "Julien Rabiller — CV Numérique",
     description: "Candidature CPGE ATS — Là où la curiosité rencontre l'ambition",
@@ -34,12 +32,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" suppressHydrationWarning className="dark scroll-smooth">
+    <html lang="fr" suppressHydrationWarning className="scroll-smooth">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
-        {children}
-        <Toaster />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

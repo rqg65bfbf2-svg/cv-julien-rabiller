@@ -1,18 +1,28 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from 'react'
 import { motion, useInView, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import {
   Mail, Phone, Linkedin, ExternalLink, ChevronDown, Star, Award,
   BookOpen, Dumbbell, Film, Car, Blocks, Brain,
   MessageSquare, Users, Target, GraduationCap, Briefcase,
   BadgeCheck, Lightbulb, Rocket, Heart, Sparkles,
-  Menu, X, MapPin, Calendar
+  Menu, X, MapPin, Calendar, ArrowUp, Copy, Check, Sun, Moon
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
+import { useTheme } from 'next-themes'
 
 // ─── Data ────────────────────────────────────────────────────────────────
+
+// Hook to check if component is mounted (client-side) without setState in effect
+function useMounted() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  )
+}
 
 const NAV_ITEMS = [
   { id: 'hero', label: 'Accueil' },
@@ -148,17 +158,146 @@ const HAWKING_AUTHOR = '— Stephen Hawking'
 function FloatingOrbs() {
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-emerald-500/10 blur-[120px] animate-float" />
-      <div className="absolute top-2/3 right-0 w-80 h-80 rounded-full bg-amber-500/10 blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
-      <div className="absolute bottom-1/4 left-1/3 w-72 h-72 rounded-full bg-rose-500/8 blur-[100px] animate-float" style={{ animationDelay: '4s' }} />
-      <div className="absolute top-0 right-1/4 w-64 h-64 rounded-full bg-cyan-500/8 blur-[80px] animate-float" style={{ animationDelay: '3s' }} />
+      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-emerald-500/10 dark:bg-emerald-500/10 blur-[120px] animate-float" />
+      <div className="absolute top-2/3 right-0 w-80 h-80 rounded-full bg-amber-500/8 dark:bg-amber-500/10 blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
+      <div className="absolute bottom-1/4 left-1/3 w-72 h-72 rounded-full bg-rose-500/6 dark:bg-rose-500/8 blur-[100px] animate-float" style={{ animationDelay: '4s' }} />
+      <div className="absolute top-0 right-1/4 w-64 h-64 rounded-full bg-cyan-500/6 dark:bg-cyan-500/8 blur-[80px] animate-float" style={{ animationDelay: '3s' }} />
+    </div>
+  )
+}
+
+// ─── Reading Progress Bar ────────────────────────────────────────────────
+
+function ReadingProgressBar() {
+  const [progress, setProgress] = useState(0)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const totalHeight = document.documentElement.scrollHeight - window.innerHeight
+      const scrollPosition = window.scrollY
+      setProgress(totalHeight > 0 ? (scrollPosition / totalHeight) * 100 : 0)
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  return (
+    <div className="fixed top-0 left-0 right-0 z-[60] h-0.5">
+      <div
+        className="reading-progress h-full"
+        style={{ width: `${progress}%` }}
+      />
+    </div>
+  )
+}
+
+// ─── Scroll to Top Button ────────────────────────────────────────────────
+
+function ScrollToTop() {
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setVisible(window.scrollY > 600)
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 hover:glow-emerald transition-all duration-300 backdrop-blur-sm"
+          aria-label="Retour en haut"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </motion.button>
+      )}
+    </AnimatePresence>
+  )
+}
+
+// ─── Animated Counter ────────────────────────────────────────────────────
+
+function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: string }) {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true })
+  const [count, setCount] = useState(0)
+
+  useEffect(() => {
+    if (!isInView) return
+    let start = 0
+    const duration = 1500
+    const increment = value / (duration / 16)
+    const timer = setInterval(() => {
+      start += increment
+      if (start >= value) {
+        setCount(value)
+        clearInterval(timer)
+      } else {
+        setCount(Math.floor(start))
+      }
+    }, 16)
+    return () => clearInterval(timer)
+  }, [isInView, value])
+
+  return <span ref={ref}>{count}{suffix}</span>
+}
+
+// ─── Hero Particles ──────────────────────────────────────────────────────
+
+// Deterministic pseudo-random to avoid hydration mismatch
+function seededRandom(seed: number) {
+  const x = Math.sin(seed * 9999.1) * 10000
+  return x - Math.floor(x)
+}
+
+const HERO_PARTICLES = Array.from({ length: 30 }, (_, i) => ({
+  id: i,
+  x: seededRandom(i * 7 + 1) * 100,
+  y: seededRandom(i * 13 + 3) * 100,
+  size: seededRandom(i * 3 + 5) * 3 + 1,
+  delay: seededRandom(i * 11 + 7) * 5,
+  duration: seededRandom(i * 5 + 9) * 3 + 2,
+}))
+
+function HeroParticles() {
+  return (
+    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {HERO_PARTICLES.map((p) => (
+        <motion.div
+          key={p.id}
+          className="absolute rounded-full bg-emerald-400/30"
+          style={{
+            left: `${p.x}%`,
+            top: `${p.y}%`,
+            width: p.size,
+            height: p.size,
+          }}
+          animate={{
+            opacity: [0, 1, 0],
+            scale: [0.5, 1, 0.5],
+          }}
+          transition={{
+            duration: p.duration,
+            delay: p.delay,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+        />
+      ))}
     </div>
   )
 }
 
 // ─── Section Wrapper with scroll animation ───────────────────────────────
 
-function Section({ id, children, className = '' }: { id: string; children: React.ReactNode; className?: string }) {
+function Section({ id, children, className = '', alt = false }: { id: string; children: React.ReactNode; className?: string; alt?: boolean }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-80px' })
 
@@ -169,7 +308,7 @@ function Section({ id, children, className = '' }: { id: string; children: React
       initial={{ opacity: 0, y: 40 }}
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`relative py-20 md:py-28 ${className}`}
+      className={`relative py-20 md:py-28 ${alt ? 'section-alt' : ''} ${className}`}
     >
       {children}
     </motion.section>
@@ -182,7 +321,7 @@ function SectionTitle({ children, subtitle }: { children: React.ReactNode; subti
   return (
     <div className="mb-12 md:mb-16 text-center">
       <motion.div
-        className="h-px w-12 mx-auto mb-6 bg-gradient-to-r from-emerald-500/60 via-amber-500/60 to-rose-500/60"
+        className="h-px w-16 mx-auto mb-6 bg-gradient-to-r from-emerald-500/60 via-amber-500/60 to-rose-500/60"
         initial={{ scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true }}
@@ -199,7 +338,7 @@ function SectionTitle({ children, subtitle }: { children: React.ReactNode; subti
       </motion.h2>
       {subtitle && (
         <motion.p
-          className="mt-3 text-foreground/60 text-lg"
+          className="mt-3 text-foreground/60 dark:text-foreground/60 text-lg"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
@@ -216,11 +355,13 @@ function SectionTitle({ children, subtitle }: { children: React.ReactNode; subti
 
 function Navigation({ activeSection }: { activeSection: string }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { theme, setTheme } = useTheme()
+  const mounted = useMounted()
 
   return (
     <>
-      {/* Desktop side dots */}
-      <nav className="fixed left-6 top-1/2 -translate-y-1/2 z-50 hidden lg:flex flex-col gap-3">
+      {/* Desktop side dots + theme toggle */}
+      <nav className="fixed left-6 top-1/2 -translate-y-1/2 z-50 hidden lg:flex flex-col gap-3 items-center">
         {NAV_ITEMS.map((item) => (
           <a
             key={item.id}
@@ -234,25 +375,46 @@ function Navigation({ activeSection }: { activeSection: string }) {
             <span
               className={`block rounded-full transition-all duration-300 ${
                 activeSection === item.id
-                  ? 'w-3.5 h-3.5 bg-emerald-400 glow-emerald'
+                  ? 'w-3.5 h-3.5 bg-emerald-500 glow-emerald'
                   : 'w-2.5 h-2.5 bg-foreground/30 group-hover:bg-foreground/60'
               }`}
             />
           </a>
         ))}
+        {/* Theme toggle */}
+        {mounted && (
+          <button
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="mt-4 p-2 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors"
+            aria-label="Changer le thème"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-foreground/70" />}
+          </button>
+        )}
       </nav>
 
       {/* Mobile top bar */}
       <div className="fixed top-0 left-0 right-0 z-50 lg:hidden">
         <div className="glass mx-4 mt-4 rounded-2xl px-4 py-3 flex items-center justify-between">
-          <span className="text-sm font-semibold gradient-text">JR</span>
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="p-1 text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Menu"
-          >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          <a href="#hero" className="text-sm font-semibold gradient-text">JR</a>
+          <div className="flex items-center gap-2">
+            {mounted && (
+              <button
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                className="p-1.5 rounded-lg hover:bg-foreground/10 transition-colors"
+                aria-label="Changer le thème"
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-foreground/60" />}
+              </button>
+            )}
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="p-1 text-foreground/60 hover:text-foreground transition-colors"
+              aria-label="Menu"
+            >
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
         <AnimatePresence>
           {mobileOpen && (
@@ -270,8 +432,8 @@ function Navigation({ activeSection }: { activeSection: string }) {
                     onClick={() => setMobileOpen(false)}
                     className={`text-sm px-3 py-2 rounded-lg transition-colors ${
                       activeSection === item.id
-                        ? 'bg-emerald-500/20 text-emerald-400'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
+                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                        : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
                     }`}
                   >
                     {item.label}
@@ -315,6 +477,22 @@ function HeroSection() {
 
   return (
     <section id="hero" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Orbiting rings */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <div className="absolute w-[500px] h-[500px] md:w-[700px] md:h-[700px] rounded-full border border-emerald-500/10 animate-orbit">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-400/50" />
+        </div>
+        <div className="absolute w-[400px] h-[400px] md:w-[550px] md:h-[550px] rounded-full border border-amber-500/8 animate-orbit-reverse">
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-1.5 h-1.5 rounded-full bg-amber-400/40" />
+        </div>
+        <div className="absolute w-[300px] h-[300px] md:w-[400px] md:h-[400px] rounded-full border border-rose-500/6 animate-orbit-slow">
+          <div className="absolute top-1/2 right-0 translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-rose-400/40" />
+        </div>
+      </div>
+
+      {/* Particles */}
+      <HeroParticles />
+
       <motion.div style={{ y, opacity }} className="relative z-10 text-center px-6">
         {/* Decorative sparkles */}
         <motion.div
@@ -323,9 +501,9 @@ function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
-          <Sparkles className="w-5 h-5 text-emerald-400" />
-          <span className="text-sm text-muted-foreground tracking-[0.3em] uppercase">CV Numérique</span>
-          <Sparkles className="w-5 h-5 text-amber-400" />
+          <Sparkles className="w-5 h-5 text-emerald-500" />
+          <span className="text-sm text-foreground/50 tracking-[0.3em] uppercase">CV Numérique</span>
+          <Sparkles className="w-5 h-5 text-amber-500" />
         </motion.div>
 
         {/* Name */}
@@ -342,13 +520,13 @@ function HeroSection() {
 
         {/* Typewriter catchphrase */}
         <motion.p
-          className="text-lg md:text-xl text-muted-foreground max-w-xl mx-auto mb-8 h-8"
+          className="text-lg md:text-xl text-foreground/60 max-w-xl mx-auto mb-8 h-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
         >
           {displayText}
-          <span className="animate-pulse text-emerald-400">|</span>
+          <span className="animate-pulse text-emerald-500">|</span>
         </motion.p>
 
         {/* Quick badges */}
@@ -358,20 +536,20 @@ function HeroSection() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.4, duration: 0.6 }}
         >
-          <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-400 border-emerald-500/30 px-3 py-1">
+          <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 px-3 py-1">
             <GraduationCap className="w-3 h-3 mr-1" /> BTS NDRC
           </Badge>
-          <Badge variant="secondary" className="bg-amber-500/15 text-amber-400 border-amber-500/30 px-3 py-1">
+          <Badge variant="secondary" className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 px-3 py-1">
             <Star className="w-3 h-3 mr-1" /> Major BTS Blanc
           </Badge>
-          <Badge variant="secondary" className="bg-rose-500/15 text-rose-400 border-rose-500/30 px-3 py-1">
+          <Badge variant="secondary" className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 px-3 py-1">
             <Target className="w-3 h-3 mr-1" /> CPGE ATS
           </Badge>
         </motion.div>
 
         {/* Scroll indicator */}
         <motion.div
-          className="flex flex-col items-center gap-2 text-muted-foreground"
+          className="flex flex-col items-center gap-2 text-foreground/40"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2 }}
@@ -393,14 +571,21 @@ function HeroSection() {
 
 function AboutSection() {
   const stats = [
-    { value: '20', label: 'ans', icon: Calendar, color: 'emerald' },
-    { value: '1ère', label: 'Major BTS Blanc', icon: Award, color: 'amber' },
-    { value: '3+', label: 'Expériences pro', icon: Briefcase, color: 'rose' },
-    { value: '2', label: 'Certifications', icon: BadgeCheck, color: 'cyan' },
+    { value: 20, suffix: '', label: 'ans', icon: Calendar, color: 'emerald' },
+    { value: 1, suffix: 'ère', label: 'Major BTS Blanc', icon: Award, color: 'amber' },
+    { value: 3, suffix: '+', label: 'Expériences pro', icon: Briefcase, color: 'rose' },
+    { value: 2, suffix: '', label: 'Certifications', icon: BadgeCheck, color: 'cyan' },
   ]
 
+  const colorClasses: Record<string, { icon: string; hoverGlow: string }> = {
+    emerald: { icon: 'text-emerald-500 dark:text-emerald-400', hoverGlow: 'hover:glow-emerald' },
+    amber: { icon: 'text-amber-500 dark:text-amber-400', hoverGlow: 'hover:glow-amber' },
+    rose: { icon: 'text-rose-500 dark:text-rose-400', hoverGlow: 'hover:glow-rose' },
+    cyan: { icon: 'text-cyan-500 dark:text-cyan-400', hoverGlow: 'hover:shadow-[0_0_20px_oklch(0.75_0.12_200/20%)]' },
+  }
+
   return (
-    <Section id="about">
+    <Section id="about" alt>
       <div className="max-w-5xl mx-auto px-6">
         <SectionTitle subtitle="Qui suis-je ?">À propos</SectionTitle>
 
@@ -413,48 +598,43 @@ function AboutSection() {
             transition={{ duration: 0.6 }}
           >
             <p className="text-lg text-foreground/90 leading-relaxed mb-4">
-              Étudiant de <span className="text-emerald-400 font-semibold">20 ans</span> basé aux Achards en Vendée,
-              je termine actuellement mon <span className="text-amber-400 font-semibold">BTS NDRC en alternance</span>,
-              dont j&apos;ai été <span className="text-rose-400 font-semibold">major du BTS Blanc</span>.
+              Étudiant de <span className="text-emerald-500 dark:text-emerald-400 font-semibold">20 ans</span> basé aux Achards en Vendée,
+              je termine actuellement mon <span className="text-amber-500 dark:text-amber-400 font-semibold">BTS NDRC en alternance</span>,
+              dont j&apos;ai été <span className="text-rose-500 dark:text-rose-400 font-semibold">major du BTS Blanc</span>.
             </p>
             <p className="text-lg text-foreground/90 leading-relaxed mb-4">
               Animé par une curiosité insatiable et une ambition de toujours aller plus loin,
-              je vise l&apos;entrée en <span className="text-cyan-400 font-semibold">CPGE ATS</span> pour intégrer
+              je vise l&apos;entrée en <span className="text-cyan-500 dark:text-cyan-400 font-semibold">CPGE ATS</span> pour intégrer
               une <span className="gradient-text font-semibold">grande école de commerce</span>.
             </p>
-            <p className="text-foreground/80 leading-relaxed">
+            <p className="text-foreground/70 leading-relaxed">
               Mon parcours atypique — alternance, contrats étudiants, emplois saisonniers, coaching —
               m&apos;a forgé un profil complet, entre rigueur académique et expérience terrain.
             </p>
           </motion.div>
 
-          {/* Stats */}
+          {/* Stats with animated counters */}
           <div className="grid grid-cols-2 gap-4">
-            {stats.map((stat, i) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1, duration: 0.5 }}
-                whileHover={{ scale: 1.05 }}
-                className={`animated-border p-6 text-center cursor-default ${
-                  stat.color === 'emerald' ? 'hover:glow-emerald' :
-                  stat.color === 'amber' ? 'hover:glow-amber' :
-                  stat.color === 'rose' ? 'hover:glow-rose' :
-                  'hover:shadow-[0_0_20px_oklch(0.75_0.12_200/20%)]'
-                }`}
-              >
-                <stat.icon className={`w-6 h-6 mx-auto mb-2 ${
-                  stat.color === 'emerald' ? 'text-emerald-400' :
-                  stat.color === 'amber' ? 'text-amber-400' :
-                  stat.color === 'rose' ? 'text-rose-400' :
-                  'text-cyan-400'
-                }`} />
-                <div className="text-2xl font-bold gradient-text">{stat.value}</div>
-                <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
-              </motion.div>
-            ))}
+            {stats.map((stat, i) => {
+              const colors = colorClasses[stat.color] || colorClasses.emerald
+              return (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1, duration: 0.5 }}
+                  whileHover={{ scale: 1.05 }}
+                  className={`animated-border p-6 text-center cursor-default transition-all duration-300 ${colors.hoverGlow}`}
+                >
+                  <stat.icon className={`w-6 h-6 mx-auto mb-2 ${colors.icon}`} />
+                  <div className="text-2xl font-bold gradient-text">
+                    <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                  </div>
+                  <div className="text-sm text-foreground/60 mt-1">{stat.label}</div>
+                </motion.div>
+              )
+            })}
           </div>
         </div>
       </div>
@@ -486,19 +666,19 @@ function EducationSection() {
               {/* Timeline dot */}
               <div className={`absolute left-5 top-1 w-6 h-6 rounded-full flex items-center justify-center ${
                 item.highlight
-                  ? 'bg-emerald-500/20 border-2 border-emerald-400 glow-emerald'
-                  : 'bg-muted border-2 border-muted-foreground/30'
+                  ? 'bg-emerald-500/20 border-2 border-emerald-500 glow-emerald'
+                  : 'bg-muted border-2 border-foreground/20'
               }`}>
-                <item.icon className={`w-3 h-3 ${item.highlight ? 'text-emerald-400' : 'text-muted-foreground'}`} />
+                <item.icon className={`w-3 h-3 ${item.highlight ? 'text-emerald-500' : 'text-foreground/50'}`} />
               </div>
 
               {/* Content */}
               <div className={`animated-border p-6 ${item.highlight ? 'glow-emerald' : ''}`}>
-                <span className="text-xs text-muted-foreground tracking-wider uppercase">{item.year}</span>
+                <span className="text-xs text-foreground/50 tracking-wider uppercase">{item.year}</span>
                 <h3 className="text-xl font-bold mt-1 text-foreground">{item.title}</h3>
-                <p className="text-muted-foreground mt-1">{item.subtitle}</p>
+                <p className="text-foreground/60 mt-1">{item.subtitle}</p>
                 {item.detail && (
-                  <Badge className="mt-3 bg-emerald-500/15 text-emerald-400 border-emerald-500/30">
+                  <Badge className="mt-3 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
                     <Star className="w-3 h-3 mr-1" /> {item.detail}
                   </Badge>
                 )}
@@ -515,20 +695,20 @@ function EducationSection() {
 
 function ExperienceSection() {
   const colorMap: Record<string, string> = {
-    emerald: 'border-emerald-500/40 hover:glow-emerald',
-    amber: 'border-amber-500/40 hover:glow-amber',
-    rose: 'border-rose-500/40 hover:glow-rose',
-    cyan: 'border-cyan-500/40 hover:shadow-[0_0_20px_oklch(0.75_0.12_200/20%)]',
+    emerald: 'hover:glow-emerald',
+    amber: 'hover:glow-amber',
+    rose: 'hover:glow-rose',
+    cyan: 'hover:shadow-[0_0_20px_oklch(0.75_0.12_200/20%)]',
   }
   const iconColorMap: Record<string, string> = {
-    emerald: 'text-emerald-400 bg-emerald-500/15',
-    amber: 'text-amber-400 bg-amber-500/15',
-    rose: 'text-rose-400 bg-rose-500/15',
-    cyan: 'text-cyan-400 bg-cyan-500/15',
+    emerald: 'text-emerald-500 dark:text-emerald-400 bg-emerald-500/15',
+    amber: 'text-amber-500 dark:text-amber-400 bg-amber-500/15',
+    rose: 'text-rose-500 dark:text-rose-400 bg-rose-500/15',
+    cyan: 'text-cyan-500 dark:text-cyan-400 bg-cyan-500/15',
   }
 
   return (
-    <Section id="experience">
+    <Section id="experience" alt>
       <div className="max-w-5xl mx-auto px-6">
         <SectionTitle subtitle="Ce qui m'a construit">Expérience</SectionTitle>
 
@@ -550,12 +730,12 @@ function ExperienceSection() {
                 <div className="flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-bold text-foreground">{exp.title}</h3>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">{exp.period}</span>
+                    <span className="text-xs text-foreground/50 whitespace-nowrap">{exp.period}</span>
                   </div>
-                  <p className="text-muted-foreground text-sm mt-2 leading-relaxed">{exp.description}</p>
+                  <p className="text-foreground/60 text-sm mt-2 leading-relaxed">{exp.description}</p>
                   <div className="flex flex-wrap gap-2 mt-3">
                     {exp.tags.map((tag) => (
-                      <Badge key={tag} variant="secondary" className="text-xs bg-white/5 border-white/10">
+                      <Badge key={tag} variant="secondary" className="text-xs bg-foreground/5 border-foreground/10">
                         {tag}
                       </Badge>
                     ))}
@@ -572,7 +752,7 @@ function ExperienceSection() {
 
 // ─── Skills Section ──────────────────────────────────────────────────────
 
-function SkillBar({ name, level, delay = 0, colorClass = 'bg-emerald-400' }: { name: string; level: number; delay?: number; colorClass?: string }) {
+function SkillBar({ name, level, delay = 0, colorClass = 'bg-emerald-500' }: { name: string; level: number; delay?: number; colorClass?: string }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true })
 
@@ -580,9 +760,9 @@ function SkillBar({ name, level, delay = 0, colorClass = 'bg-emerald-400' }: { n
     <div ref={ref} className="space-y-2">
       <div className="flex justify-between items-center">
         <span className="text-sm font-medium text-foreground">{name}</span>
-        <span className="text-xs text-muted-foreground">{level}%</span>
+        <span className="text-xs text-foreground/50">{level}%</span>
       </div>
-      <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+      <div className="h-2 rounded-full bg-foreground/5 dark:bg-white/5 overflow-hidden">
         <motion.div
           className={`h-full rounded-full ${colorClass}`}
           initial={{ width: 0 }}
@@ -596,13 +776,13 @@ function SkillBar({ name, level, delay = 0, colorClass = 'bg-emerald-400' }: { n
 
 function SkillsSection() {
   const skillColors = [
-    'bg-emerald-400',
-    'bg-amber-400',
-    'bg-rose-400',
-    'bg-cyan-400',
-    'bg-emerald-400',
-    'bg-amber-400',
-    'bg-rose-400',
+    'bg-emerald-500',
+    'bg-amber-500',
+    'bg-rose-500',
+    'bg-cyan-500',
+    'bg-emerald-500',
+    'bg-amber-500',
+    'bg-rose-500',
   ]
 
   return (
@@ -614,7 +794,7 @@ function SkillsSection() {
           {/* Technical skills */}
           <div className="animated-border p-6 md:col-span-2">
             <h3 className="text-lg font-semibold mb-6 flex items-center gap-2">
-              <Brain className="w-5 h-5 text-emerald-400" />
+              <Brain className="w-5 h-5 text-emerald-500" />
               Compétences techniques
             </h3>
             <div className="space-y-4">
@@ -634,11 +814,11 @@ function SkillsSection() {
           <div className="space-y-6">
             <div className="animated-border p-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-amber-400" />
+                <MessageSquare className="w-5 h-5 text-amber-500" />
                 Langues
               </h3>
               <div className="space-y-4">
-                {SKILLS.langues.map((lang, i) => (
+                {SKILLS.langues.map((lang) => (
                   <div key={lang.name}>
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm font-medium">{lang.name}</span>
@@ -653,7 +833,7 @@ function SkillsSection() {
             {/* Soft skills */}
             <div className="animated-border p-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Heart className="w-5 h-5 text-rose-400" />
+                <Heart className="w-5 h-5 text-rose-500" />
                 Soft Skills
               </h3>
               <div className="grid grid-cols-2 gap-3">
@@ -665,10 +845,10 @@ function SkillsSection() {
                     viewport={{ once: true }}
                     transition={{ delay: i * 0.08, duration: 0.4 }}
                     whileHover={{ scale: 1.08 }}
-                    className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-white/5 border border-white/5 hover:border-emerald-500/30 transition-colors cursor-default"
+                    className="flex flex-col items-center gap-1.5 p-3 rounded-xl bg-foreground/5 border border-foreground/5 hover:border-emerald-500/30 transition-colors cursor-default"
                   >
-                    <skill.icon className="w-5 h-5 text-foreground/70" />
-                    <span className="text-xs text-foreground/70 text-center font-medium">{skill.name}</span>
+                    <skill.icon className="w-5 h-5 text-foreground/60" />
+                    <span className="text-xs text-foreground/60 text-center font-medium">{skill.name}</span>
                   </motion.div>
                 ))}
               </div>
@@ -684,7 +864,7 @@ function SkillsSection() {
 
 function CertificationsSection() {
   return (
-    <Section id="certifications">
+    <Section id="certifications" alt>
       <div className="max-w-3xl mx-auto px-6">
         <SectionTitle subtitle="Mes certifications officielles">Certifications</SectionTitle>
 
@@ -702,17 +882,17 @@ function CertificationsSection() {
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <BadgeCheck className={`w-5 h-5 ${cert.color === 'emerald' ? 'text-emerald-400' : 'text-amber-400'}`} />
+                    <BadgeCheck className={`w-5 h-5 ${cert.color === 'emerald' ? 'text-emerald-500' : 'text-amber-500'}`} />
                     <h3 className="font-bold text-foreground">{cert.title}</h3>
                   </div>
-                  <p className="text-sm text-muted-foreground">{cert.organization}</p>
-                  <p className="text-sm text-muted-foreground mt-2">{cert.description}</p>
+                  <p className="text-sm text-foreground/60">{cert.organization}</p>
+                  <p className="text-sm text-foreground/60 mt-2">{cert.description}</p>
                 </div>
                 <Badge
                   className={`${
                     cert.status === 'Obtenue'
-                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
                   } whitespace-nowrap`}
                 >
                   {cert.status === 'Obtenue' ? <Award className="w-3 h-3 mr-1" /> : <Rocket className="w-3 h-3 mr-1" />}
@@ -752,9 +932,9 @@ function MotivationSection() {
   ]
 
   const colorMap: Record<string, { bg: string; text: string }> = {
-    emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-400' },
-    amber: { bg: 'bg-amber-500/15', text: 'text-amber-400' },
-    rose: { bg: 'bg-rose-500/15', text: 'text-rose-400' },
+    emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-500 dark:text-emerald-400' },
+    amber: { bg: 'bg-amber-500/15', text: 'text-amber-500 dark:text-amber-400' },
+    rose: { bg: 'bg-rose-500/15', text: 'text-rose-500 dark:text-rose-400' },
   }
 
   return (
@@ -779,7 +959,7 @@ function MotivationSection() {
                   <item.icon className={`w-7 h-7 ${colors.text}`} />
                 </div>
                 <h3 className="font-bold text-foreground mb-3">{item.title}</h3>
-                <p className="text-foreground/70 text-sm leading-relaxed">{item.description}</p>
+                <p className="text-foreground/60 text-sm leading-relaxed">{item.description}</p>
               </motion.div>
             )
           })}
@@ -793,11 +973,11 @@ function MotivationSection() {
           transition={{ delay: 0.6, duration: 0.6 }}
           className="mt-10 animated-border p-8 text-center"
         >
-          <p className="text-lg text-foreground/80 leading-relaxed italic max-w-2xl mx-auto">
+          <p className="text-lg text-foreground/70 leading-relaxed italic max-w-2xl mx-auto">
             &ldquo;Je ne cherche pas la voie facile — je cherche la voie qui me transformera.
             La CPGE ATS est ce tremplin qui fera de mon ambition une réalité.&rdquo;
           </p>
-          <p className="text-emerald-400 text-sm font-semibold mt-3">— Julien Rabiller</p>
+          <p className="text-emerald-500 dark:text-emerald-400 text-sm font-semibold mt-3">— Julien Rabiller</p>
         </motion.div>
       </div>
     </Section>
@@ -808,7 +988,7 @@ function MotivationSection() {
 
 function ProjectsSection() {
   return (
-    <Section id="projets">
+    <Section id="projets" alt>
       <div className="max-w-4xl mx-auto px-6">
         <SectionTitle subtitle="Ce que j'ai construit">Projets</SectionTitle>
 
@@ -824,25 +1004,25 @@ function ProjectsSection() {
           >
             <div className="flex items-start gap-4">
               <div className="p-3 rounded-xl bg-emerald-500/15">
-                <Lightbulb className="w-6 h-6 text-emerald-400" />
+                <Lightbulb className="w-6 h-6 text-emerald-500" />
               </div>
               <div className="flex-1">
-                <div className="flex items-center gap-3 mb-3">
+                <div className="flex flex-wrap items-center gap-3 mb-3">
                   <h3 className="text-xl font-bold text-foreground">{project.title}</h3>
                   <a
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-emerald-400 hover:text-emerald-300 transition-colors text-sm"
+                    className="inline-flex items-center gap-1 text-emerald-500 hover:text-emerald-600 transition-colors text-sm font-medium"
                   >
                     <ExternalLink className="w-4 h-4" />
                     Voir le projet
                   </a>
                 </div>
-                <p className="text-muted-foreground leading-relaxed mb-4">{project.description}</p>
+                <p className="text-foreground/60 leading-relaxed mb-4">{project.description}</p>
                 <div className="flex flex-wrap gap-2">
                   {project.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                    <Badge key={tag} variant="secondary" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
                       {tag}
                     </Badge>
                   ))}
@@ -859,11 +1039,11 @@ function ProjectsSection() {
 // ─── Interests Section ───────────────────────────────────────────────────
 
 function InterestsSection() {
-  const colorMap: Record<string, { bg: string; text: string; border: string; glow: string }> = {
-    emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/30', glow: 'hover:glow-emerald' },
-    amber: { bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/30', glow: 'hover:glow-amber' },
-    rose: { bg: 'bg-rose-500/15', text: 'text-rose-400', border: 'border-rose-500/30', glow: 'hover:glow-rose' },
-    cyan: { bg: 'bg-cyan-500/15', text: 'text-cyan-400', border: 'border-cyan-500/30', glow: 'hover:shadow-[0_0_20px_oklch(0.75_0.12_200/20%)]' },
+  const colorMap: Record<string, { bg: string; text: string; glow: string }> = {
+    emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-500 dark:text-emerald-400', glow: 'hover:glow-emerald' },
+    amber: { bg: 'bg-amber-500/15', text: 'text-amber-500 dark:text-amber-400', glow: 'hover:glow-amber' },
+    rose: { bg: 'bg-rose-500/15', text: 'text-rose-500 dark:text-rose-400', glow: 'hover:glow-rose' },
+    cyan: { bg: 'bg-cyan-500/15', text: 'text-cyan-500 dark:text-cyan-400', glow: 'hover:shadow-[0_0_20px_oklch(0.75_0.12_200/20%)]' },
   }
 
   return (
@@ -884,11 +1064,15 @@ function InterestsSection() {
                 whileHover={{ scale: 1.08, y: -4 }}
                 className={`animated-border p-5 text-center cursor-default transition-all duration-300 ${colors.glow}`}
               >
-                <div className={`w-12 h-12 mx-auto rounded-xl ${colors.bg} flex items-center justify-center mb-3`}>
+                <motion.div
+                  className={`w-12 h-12 mx-auto rounded-xl ${colors.bg} flex items-center justify-center mb-3`}
+                  whileHover={{ rotate: [0, -10, 10, -5, 0] }}
+                  transition={{ duration: 0.5 }}
+                >
                   <interest.icon className={`w-6 h-6 ${colors.text}`} />
-                </div>
+                </motion.div>
                 <h4 className="font-semibold text-sm text-foreground">{interest.name}</h4>
-                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{interest.description}</p>
+                <p className="text-xs text-foreground/50 mt-1 leading-relaxed">{interest.description}</p>
               </motion.div>
             )
           })}
@@ -900,9 +1084,39 @@ function InterestsSection() {
 
 // ─── Contact Section ─────────────────────────────────────────────────────
 
+function CopyEmailButton({ email }: { email: string }) {
+  const [copied, setCopied] = useState(false)
+
+  const handleCopy = useCallback(() => {
+    navigator.clipboard.writeText(email).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    })
+  }, [email])
+
+  return (
+    <button
+      onClick={handleCopy}
+      className="inline-flex items-center gap-1 text-xs text-foreground/50 hover:text-emerald-500 transition-colors mt-1"
+    >
+      {copied ? (
+        <>
+          <Check className="w-3 h-3 text-emerald-500" />
+          <span className="text-emerald-500">Copié !</span>
+        </>
+      ) : (
+        <>
+          <Copy className="w-3 h-3" />
+          <span>Copier</span>
+        </>
+      )}
+    </button>
+  )
+}
+
 function ContactSection() {
   return (
-    <Section id="contact">
+    <Section id="contact" alt>
       <div className="max-w-3xl mx-auto px-6">
         <SectionTitle subtitle="Restons en contact">Contact</SectionTitle>
 
@@ -917,14 +1131,17 @@ function ContactSection() {
             className="animated-border p-6 text-center hover:glow-emerald transition-all duration-300 group"
           >
             <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-500/15 flex items-center justify-center mb-3 group-hover:bg-emerald-500/25 transition-colors">
-              <Mail className="w-5 h-5 text-emerald-400" />
+              <Mail className="w-5 h-5 text-emerald-500" />
             </div>
             <h4 className="font-semibold text-sm text-foreground mb-1">Email</h4>
-            <p className="text-xs text-muted-foreground break-all">rabillerjulien3@gmail.com</p>
+            <p className="text-xs text-foreground/50 break-all">rabillerjulien3@gmail.com</p>
+            <div onClick={(e) => e.preventDefault()}>
+              <CopyEmailButton email="rabillerjulien3@gmail.com" />
+            </div>
           </motion.a>
 
           <motion.a
-            href="https://www.linkedin.com/feed/"
+            href="https://www.linkedin.com/in/julien-rabiller/"
             target="_blank"
             rel="noopener noreferrer"
             initial={{ opacity: 0, y: 20 }}
@@ -935,10 +1152,10 @@ function ContactSection() {
             className="animated-border p-6 text-center hover:glow-amber transition-all duration-300 group"
           >
             <div className="w-12 h-12 mx-auto rounded-xl bg-amber-500/15 flex items-center justify-center mb-3 group-hover:bg-amber-500/25 transition-colors">
-              <Linkedin className="w-5 h-5 text-amber-400" />
+              <Linkedin className="w-5 h-5 text-amber-500" />
             </div>
             <h4 className="font-semibold text-sm text-foreground mb-1">LinkedIn</h4>
-            <p className="text-xs text-muted-foreground">Profil LinkedIn</p>
+            <p className="text-xs text-foreground/50">Julien Rabiller</p>
           </motion.a>
 
           <motion.a
@@ -951,10 +1168,10 @@ function ContactSection() {
             className="animated-border p-6 text-center hover:glow-rose transition-all duration-300 group"
           >
             <div className="w-12 h-12 mx-auto rounded-xl bg-rose-500/15 flex items-center justify-center mb-3 group-hover:bg-rose-500/25 transition-colors">
-              <Phone className="w-5 h-5 text-rose-400" />
+              <Phone className="w-5 h-5 text-rose-500" />
             </div>
             <h4 className="font-semibold text-sm text-foreground mb-1">Téléphone</h4>
-            <p className="text-xs text-muted-foreground">07 67 20 05 53</p>
+            <p className="text-xs text-foreground/50">07 67 20 05 53</p>
           </motion.a>
         </div>
 
@@ -964,7 +1181,7 @@ function ContactSection() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ delay: 0.4 }}
-          className="text-center mt-8 flex items-center justify-center gap-2 text-muted-foreground"
+          className="text-center mt-8 flex items-center justify-center gap-2 text-foreground/50"
         >
           <MapPin className="w-4 h-4" />
           <span className="text-sm">Les Achards, Vendée (85)</span>
@@ -978,7 +1195,7 @@ function ContactSection() {
 
 function Footer() {
   return (
-    <footer className="relative mt-auto border-t border-white/5">
+    <footer className="relative mt-auto border-t border-foreground/5 dark:border-white/5">
       <div className="max-w-5xl mx-auto px-6 py-12 text-center">
         {/* Hawking Quote */}
         <motion.blockquote
@@ -988,17 +1205,17 @@ function Footer() {
           transition={{ duration: 0.8 }}
           className="mb-8"
         >
-          <p className="text-lg md:text-xl italic text-foreground/70 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl italic text-foreground/60 leading-relaxed max-w-2xl mx-auto">
             {HAWKING_QUOTE}
           </p>
-          <cite className="text-sm text-foreground/50 mt-3 block not-italic">
+          <cite className="text-sm text-foreground/40 mt-3 block not-italic">
             {HAWKING_AUTHOR}
           </cite>
         </motion.blockquote>
 
         <div className="h-px w-16 mx-auto bg-gradient-to-r from-emerald-500/50 via-amber-500/50 to-rose-500/50 mb-6" />
 
-        <p className="text-xs text-foreground/40">
+        <p className="text-xs text-foreground/30">
           © {new Date().getFullYear()} Julien Rabiller — Candidature CPGE ATS
         </p>
       </div>
@@ -1034,7 +1251,9 @@ export default function Home() {
   return (
     <div className="min-h-screen flex flex-col relative">
       <FloatingOrbs />
+      <ReadingProgressBar />
       <Navigation activeSection={activeSection} />
+      <ScrollToTop />
 
       <main className="relative z-10 flex-1">
         <HeroSection />
