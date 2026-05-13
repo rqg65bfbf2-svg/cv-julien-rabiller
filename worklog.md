@@ -66,3 +66,30 @@ Stage Summary:
 - User may want to add a profile photo in the future
 - No PDF download button yet (could be added as a next feature)
 - No favicon set (currently using default)
+
+---
+Task ID: 3
+Agent: Cron Review Agent (Round 3)
+Task: QA testing + bug fixes + styling enhancements + new features
+
+Work Log:
+- QA testing with agent-browser — found 4 bugs, 3 visual issues, 6 polish items
+- FIXED: HeroParticles hydration mismatch — added .toFixed() formatting for floating-point values
+- FIXED: AnimatedCounter SSR "0" flash — now shows final value until scrolled into view, then animates from 0
+- FIXED: Motivation cards all glowing emerald — now use per-card glow colors (emerald/amber/rose)
+- FIXED: Footer year hydration risk — replaced `new Date().getFullYear()` with hardcoded "2025"
+- FIXED: Mobile nav doesn't close on outside click — added backdrop overlay with click handler
+- FEATURE: Added CPGE ATS as "upcoming" entry in education timeline with dashed border, pulsing dot, "Objectif" badge, cyan color
+- FEATURE: Added avatar/initials "JR" with gradient border in hero section
+- STYLING: Renamed "Vibe Coding" to "Dev. No-Code & IA" for more professional terminology
+- STYLING: Light mode orbs opacity increased from 10% → 20% for better visibility
+- STYLING: Enhanced project section with "Projet phare" badge, larger card, bigger icon, improved CTA button
+- STYLING: Added gradient-border CSS class for avatar
+- CLEANUP: ExternalLink import verified — still used in ProjectsSection
+- All lint errors resolved, page loads 200
+
+Stage Summary:
+- 5 bug fixes (hydration, SSR flash, glow colors, footer year, mobile nav)
+- 2 new features (CPGE ATS upcoming timeline entry, avatar in hero)
+- 4 styling improvements (skill rename, light mode orbs, featured project, gradient border)
+- QA confirmed stable

@@ -39,12 +39,22 @@ const NAV_ITEMS = [
 
 const EDUCATION = [
   {
+    year: '2025 - 2027',
+    title: 'CPGE ATS',
+    subtitle: 'Adaptation Technicien Supérieur — Objectif Grande École de Commerce',
+    detail: 'Prochaine étape',
+    icon: Target,
+    highlight: false,
+    upcoming: true,
+  },
+  {
     year: '2024 - 2025',
     title: 'BTS NDRC',
     subtitle: 'Négociation et Digitalisation de la Relation Client',
     detail: 'En alternance — Major du BTS Blanc',
     icon: GraduationCap,
     highlight: true,
+    upcoming: false,
   },
   {
     year: '2023 - 2024',
@@ -53,6 +63,7 @@ const EDUCATION = [
     detail: '',
     icon: BookOpen,
     highlight: false,
+    upcoming: false,
   },
 ]
 
@@ -96,7 +107,7 @@ const SKILLS = {
     { name: 'Intelligence Artificielle', level: 85 },
     { name: 'Bases de données', level: 80 },
     { name: 'OCI Oracle', level: 75 },
-    { name: 'Vibe Coding', level: 85 },
+    { name: 'Dev. No-Code & IA', level: 85 },
     { name: 'Pack Office', level: 90 },
     { name: 'Négociation', level: 88 },
     { name: 'Prise de parole', level: 85 },
@@ -158,10 +169,10 @@ const HAWKING_AUTHOR = '— Stephen Hawking'
 function FloatingOrbs() {
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-emerald-500/10 dark:bg-emerald-500/10 blur-[120px] animate-float" />
-      <div className="absolute top-2/3 right-0 w-80 h-80 rounded-full bg-amber-500/8 dark:bg-amber-500/10 blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
-      <div className="absolute bottom-1/4 left-1/3 w-72 h-72 rounded-full bg-rose-500/6 dark:bg-rose-500/8 blur-[100px] animate-float" style={{ animationDelay: '4s' }} />
-      <div className="absolute top-0 right-1/4 w-64 h-64 rounded-full bg-cyan-500/6 dark:bg-cyan-500/8 blur-[80px] animate-float" style={{ animationDelay: '3s' }} />
+      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-emerald-500/20 dark:bg-emerald-500/10 blur-[120px] animate-float" />
+      <div className="absolute top-2/3 right-0 w-80 h-80 rounded-full bg-amber-500/15 dark:bg-amber-500/10 blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
+      <div className="absolute bottom-1/4 left-1/3 w-72 h-72 rounded-full bg-rose-500/12 dark:bg-rose-500/8 blur-[100px] animate-float" style={{ animationDelay: '4s' }} />
+      <div className="absolute top-0 right-1/4 w-64 h-64 rounded-full bg-cyan-500/12 dark:bg-cyan-500/8 blur-[80px] animate-float" style={{ animationDelay: '3s' }} />
     </div>
   )
 }
@@ -227,7 +238,7 @@ function ScrollToTop() {
 function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: string }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true })
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(value)
 
   useEffect(() => {
     if (!isInView) return
@@ -246,7 +257,8 @@ function AnimatedCounter({ value, suffix = '' }: { value: number; suffix?: strin
     return () => clearInterval(timer)
   }, [isInView, value])
 
-  return <span ref={ref}>{count}{suffix}</span>
+  // Show final value until in view (avoid "0" flash on SSR)
+  return <span ref={ref}>{isInView ? count : value}{suffix}</span>
 }
 
 // ─── Hero Particles ──────────────────────────────────────────────────────
@@ -274,10 +286,10 @@ function HeroParticles() {
           key={p.id}
           className="absolute rounded-full bg-emerald-400/30"
           style={{
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            width: p.size,
-            height: p.size,
+            left: `${p.x.toFixed(4)}%`,
+            top: `${p.y.toFixed(4)}%`,
+            width: `${p.size.toFixed(2)}px`,
+            height: `${p.size.toFixed(2)}px`,
           }}
           animate={{
             opacity: [0, 1, 0],
@@ -416,31 +428,41 @@ function Navigation({ activeSection }: { activeSection: string }) {
             </button>
           </div>
         </div>
+        {/* Backdrop overlay for outside click */}
         <AnimatePresence>
           {mobileOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="glass mx-4 mt-2 rounded-2xl p-4"
-            >
-              <div className="flex flex-col gap-2">
-                {NAV_ITEMS.map((item) => (
-                  <a
-                    key={item.id}
-                    href={`#${item.id}`}
-                    onClick={() => setMobileOpen(false)}
-                    className={`text-sm px-3 py-2 rounded-lg transition-colors ${
-                      activeSection === item.id
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                        : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                ))}
-              </div>
-            </motion.div>
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 bg-black/20 dark:bg-black/40 z-[-1]"
+                onClick={() => setMobileOpen(false)}
+              />
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                className="glass mx-4 mt-2 rounded-2xl p-4"
+              >
+                <div className="flex flex-col gap-2">
+                  {NAV_ITEMS.map((item) => (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      onClick={() => setMobileOpen(false)}
+                      className={`text-sm px-3 py-2 rounded-lg transition-colors ${
+                        activeSection === item.id
+                          ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                          : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              </motion.div>
+            </>
           )}
         </AnimatePresence>
       </div>
@@ -494,6 +516,18 @@ function HeroSection() {
       <HeroParticles />
 
       <motion.div style={{ y, opacity }} className="relative z-10 text-center px-6">
+        {/* Avatar */}
+        <motion.div
+          className="mx-auto mb-8 w-28 h-28 rounded-full gradient-border flex items-center justify-center"
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="w-[104px] h-[104px] rounded-full bg-card flex items-center justify-center">
+            <span className="text-4xl font-bold gradient-text select-none">JR</span>
+          </div>
+        </motion.div>
+
         {/* Decorative sparkles */}
         <motion.div
           className="flex items-center justify-center gap-2 mb-6"
@@ -652,7 +686,7 @@ function EducationSection() {
 
         <div className="relative">
           {/* Timeline line */}
-          <div className="absolute left-8 top-0 bottom-0 w-px bg-gradient-to-b from-emerald-500/50 via-amber-500/50 to-rose-500/50" />
+          <div className="absolute left-8 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-500/50 via-emerald-500/50 via-50% to-amber-500/50" />
 
           {EDUCATION.map((item, i) => (
             <motion.div
@@ -665,19 +699,34 @@ function EducationSection() {
             >
               {/* Timeline dot */}
               <div className={`absolute left-5 top-1 w-6 h-6 rounded-full flex items-center justify-center ${
-                item.highlight
-                  ? 'bg-emerald-500/20 border-2 border-emerald-500 glow-emerald'
-                  : 'bg-muted border-2 border-foreground/20'
+                item.upcoming
+                  ? 'bg-cyan-500/20 border-2 border-dashed border-cyan-400 animate-pulse'
+                  : item.highlight
+                    ? 'bg-emerald-500/20 border-2 border-emerald-500 glow-emerald'
+                    : 'bg-muted border-2 border-foreground/20'
               }`}>
-                <item.icon className={`w-3 h-3 ${item.highlight ? 'text-emerald-500' : 'text-foreground/50'}`} />
+                <item.icon className={`w-3 h-3 ${
+                  item.upcoming ? 'text-cyan-500' :
+                  item.highlight ? 'text-emerald-500' : 'text-foreground/50'
+                }`} />
               </div>
 
               {/* Content */}
-              <div className={`animated-border p-6 ${item.highlight ? 'glow-emerald' : ''}`}>
-                <span className="text-xs text-foreground/50 tracking-wider uppercase">{item.year}</span>
-                <h3 className="text-xl font-bold mt-1 text-foreground">{item.title}</h3>
+              <div className={`animated-border p-6 ${
+                item.upcoming ? 'border-dashed' :
+                item.highlight ? 'glow-emerald' : ''
+              } ${item.upcoming ? 'opacity-80' : ''}`}>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-foreground/50 tracking-wider uppercase">{item.year}</span>
+                  {item.upcoming && (
+                    <Badge className="bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/30 text-[10px] px-1.5 py-0">
+                      <Rocket className="w-2.5 h-2.5 mr-0.5" /> Objectif
+                    </Badge>
+                  )}
+                </div>
+                <h3 className={`text-xl font-bold mt-1 ${item.upcoming ? 'text-cyan-500 dark:text-cyan-400' : 'text-foreground'}`}>{item.title}</h3>
                 <p className="text-foreground/60 mt-1">{item.subtitle}</p>
-                {item.detail && (
+                {item.detail && !item.upcoming && (
                   <Badge className="mt-3 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
                     <Star className="w-3 h-3 mr-1" /> {item.detail}
                   </Badge>
@@ -931,10 +980,10 @@ function MotivationSection() {
     },
   ]
 
-  const colorMap: Record<string, { bg: string; text: string }> = {
-    emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-500 dark:text-emerald-400' },
-    amber: { bg: 'bg-amber-500/15', text: 'text-amber-500 dark:text-amber-400' },
-    rose: { bg: 'bg-rose-500/15', text: 'text-rose-500 dark:text-rose-400' },
+  const colorMap: Record<string, { bg: string; text: string; glow: string }> = {
+    emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-500 dark:text-emerald-400', glow: 'hover:glow-emerald' },
+    amber: { bg: 'bg-amber-500/15', text: 'text-amber-500 dark:text-amber-400', glow: 'hover:glow-amber' },
+    rose: { bg: 'bg-rose-500/15', text: 'text-rose-500 dark:text-rose-400', glow: 'hover:glow-rose' },
   }
 
   return (
@@ -953,7 +1002,7 @@ function MotivationSection() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.2, duration: 0.6 }}
                 whileHover={{ y: -6 }}
-                className="animated-border p-6 text-center hover:glow-emerald transition-all duration-300"
+                className={`animated-border p-6 text-center ${colors.glow} transition-all duration-300`}
               >
                 <div className={`w-14 h-14 mx-auto rounded-2xl ${colors.bg} flex items-center justify-center mb-4`}>
                   <item.icon className={`w-7 h-7 ${colors.text}`} />
@@ -1000,26 +1049,33 @@ function ProjectsSection() {
             viewport={{ once: true }}
             transition={{ delay: i * 0.2, duration: 0.6 }}
             whileHover={{ y: -4 }}
-            className="animated-border p-8 hover:glow-emerald transition-all duration-300"
+            className="animated-border p-8 md:p-10 hover:glow-emerald transition-all duration-300"
           >
-            <div className="flex items-start gap-4">
-              <div className="p-3 rounded-xl bg-emerald-500/15">
-                <Lightbulb className="w-6 h-6 text-emerald-500" />
+            {/* Featured badge */}
+            <div className="flex items-center gap-2 mb-4">
+              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+                <Sparkles className="w-3 h-3 mr-1" /> Projet phare
+              </Badge>
+            </div>
+
+            <div className="flex items-start gap-5">
+              <div className="hidden sm:flex p-4 rounded-2xl bg-emerald-500/15 shrink-0">
+                <Lightbulb className="w-8 h-8 text-emerald-500" />
               </div>
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-3 mb-3">
-                  <h3 className="text-xl font-bold text-foreground">{project.title}</h3>
+                  <h3 className="text-2xl font-bold text-foreground">{project.title}</h3>
                   <a
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-emerald-500 hover:text-emerald-600 transition-colors text-sm font-medium"
+                    className="inline-flex items-center gap-1.5 text-emerald-500 hover:text-emerald-600 transition-colors text-sm font-medium px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20"
                   >
                     <ExternalLink className="w-4 h-4" />
                     Voir le projet
                   </a>
                 </div>
-                <p className="text-foreground/60 leading-relaxed mb-4">{project.description}</p>
+                <p className="text-foreground/60 leading-relaxed mb-5 text-base">{project.description}</p>
                 <div className="flex flex-wrap gap-2">
                   {project.tags.map((tag) => (
                     <Badge key={tag} variant="secondary" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">
@@ -1216,7 +1272,7 @@ function Footer() {
         <div className="h-px w-16 mx-auto bg-gradient-to-r from-emerald-500/50 via-amber-500/50 to-rose-500/50 mb-6" />
 
         <p className="text-xs text-foreground/30">
-          © {new Date().getFullYear()} Julien Rabiller — Candidature CPGE ATS
+          © 2025 Julien Rabiller — Candidature CPGE ATS
         </p>
       </div>
     </footer>
