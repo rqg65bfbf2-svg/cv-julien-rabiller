@@ -153,35 +153,7 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Gradient text utility */
-.gradient-text {
-  background: linear-gradient(135deg, oklch(0.75 0.18 160), oklch(0.75 0.15 80), oklch(0.65 0.2 350));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.gradient-text-alt {
-  background: linear-gradient(135deg, oklch(0.75 0.15 80), oklch(0.65 0.2 350), oklch(0.75 0.12 200));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Light mode gradient text */
-:root .gradient-text {
-  background: linear-gradient(135deg, oklch(0.55 0.18 160), oklch(0.6 0.15 80), oklch(0.5 0.2 350));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-:root .gradient-text-alt {
-  background: linear-gradient(135deg, oklch(0.6 0.15 80), oklch(0.5 0.2 350), oklch(0.5 0.12 200));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+/* Gradient text utility — now uses animated color shift (see Task 7 section below) */
 
 /* Glow effects */
 .glow-emerald {
@@ -1035,4 +1007,364 @@ html {
   box-shadow: 0 0 6px oklch(0.75 0.18 160 / 50%);
   width: 8px;
   height: 8px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NEW STYLES — Task 7 Enhancements
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. Hero Spotlight Cursor Effect ───────────────────────────────────── */
+.hero-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: background 0.15s ease;
+}
+
+/* ─── 2. Animated Gradient Text Color Shift ─────────────────────────────── */
+@keyframes gradient-text-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+:root .gradient-text {
+  background: linear-gradient(135deg, oklch(0.55 0.18 160), oklch(0.6 0.15 80), oklch(0.5 0.2 350), oklch(0.55 0.18 200), oklch(0.55 0.18 160));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-text-shift 20s ease-in-out infinite;
+}
+
+:root .gradient-text-alt {
+  background: linear-gradient(135deg, oklch(0.6 0.15 80), oklch(0.5 0.2 350), oklch(0.5 0.12 200), oklch(0.6 0.15 80));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-text-shift 20s ease-in-out infinite;
+}
+
+.dark .gradient-text {
+  background: linear-gradient(135deg, oklch(0.75 0.18 160), oklch(0.75 0.15 80), oklch(0.65 0.2 350), oklch(0.75 0.12 200), oklch(0.75 0.18 160));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-text-shift 20s ease-in-out infinite;
+}
+
+.dark .gradient-text-alt {
+  background: linear-gradient(135deg, oklch(0.75 0.15 80), oklch(0.65 0.2 350), oklch(0.75 0.12 200), oklch(0.75 0.15 80));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-text-shift 20s ease-in-out infinite;
+}
+
+/* ─── 3. Quick Facts Marquee ────────────────────────────────────────────── */
+@keyframes marquee-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-strip {
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+
+.marquee-strip::before,
+.marquee-strip::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 80px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.marquee-strip::before {
+  left: 0;
+  background: linear-gradient(to right, var(--background), transparent);
+}
+
+.marquee-strip::after {
+  right: 0;
+  background: linear-gradient(to left, var(--background), transparent);
+}
+
+.marquee-content {
+  display: inline-flex;
+  animation: marquee-scroll 25s linear infinite;
+}
+
+.marquee-content:hover {
+  animation-play-state: paused;
+}
+
+/* ─── 4. Smooth Dark Mode Transition ─────────────────────────────────────── */
+body,
+.main-wrapper {
+  transition: background-color 300ms ease, color 300ms ease;
+}
+
+/* ─── 5. Nav Dot Tooltip Enhancement ─────────────────────────────────────── */
+.nav-tooltip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%) scale(0.9);
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: oklch(1 0 0);
+  color: oklch(0.12 0.02 270);
+  border: 1px solid oklch(0.55 0.18 160 / 20%);
+  box-shadow: 0 4px 16px oklch(0 0 0 / 10%), 0 0 0 1px oklch(0.55 0.18 160 / 10%);
+}
+
+.dark .nav-tooltip {
+  background: oklch(0.15 0.01 270);
+  color: oklch(0.95 0 0);
+  border-color: oklch(0.75 0.18 160 / 25%);
+  box-shadow: 0 4px 16px oklch(0 0 0 / 30%), 0 0 0 1px oklch(0.75 0.18 160 / 15%);
+}
+
+.nav-dot-wrapper:hover .nav-tooltip {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+.nav-tooltip-icon {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: oklch(0.55 0.18 160 / 15%);
+  flex-shrink: 0;
+}
+
+.dark .nav-tooltip-icon {
+  background: oklch(0.75 0.18 160 / 15%);
+}
+
+/* ─── 6. Section Title Hover Shine Sweep ─────────────────────────────────── */
+.section-title-wrapper {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+}
+
+.section-title-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 25%), transparent);
+  transition: none;
+  pointer-events: none;
+}
+
+.section-title-wrapper:hover::after {
+  animation: shine-sweep 0.6s ease-out forwards;
+}
+
+@keyframes shine-sweep {
+  0% { left: -100%; }
+  100% { left: 150%; }
+}
+
+.dark .section-title-wrapper::after {
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 15%), transparent);
+}
+
+/* ─── 7. Enhanced Availability Indicator ──────────────────────────────────── */
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(2); opacity: 0; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+.availability-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.availability-ring::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: oklch(0.75 0.18 160 / 30%);
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+@keyframes breathe-opacity {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.85; }
+}
+
+.availability-text {
+  animation: breathe-opacity 3s ease-in-out infinite;
+}
+
+/* ─── 8. Certification Progress Ring ──────────────────────────────────────── */
+@keyframes progress-ring-fill {
+  from { stroke-dashoffset: 100; }
+}
+
+@keyframes progress-pulse-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px oklch(0.75 0.15 80 / 30%)); }
+  50% { filter: drop-shadow(0 0 8px oklch(0.75 0.15 80 / 60%)); }
+}
+
+.progress-ring-circle {
+  transition: stroke-dashoffset 1.5s ease-out;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.progress-ring-glow {
+  animation: progress-pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes label-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.progress-label-pulse {
+  animation: label-pulse 2s ease-in-out infinite;
+}
+
+/* ─── 9. Project Preview Mock Browser ─────────────────────────────────────── */
+.mock-browser {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid oklch(0.5 0.02 270 / 15%);
+  box-shadow: 0 2px 12px oklch(0 0 0 / 8%);
+}
+
+.dark .mock-browser {
+  border-color: oklch(1 0 0 / 10%);
+  box-shadow: 0 2px 12px oklch(0 0 0 / 25%);
+}
+
+.mock-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: oklch(0.94 0.005 270);
+  border-bottom: 1px solid oklch(0.5 0.02 270 / 10%);
+}
+
+.dark .mock-browser-bar {
+  background: oklch(0.15 0.01 270);
+  border-bottom-color: oklch(1 0 0 / 8%);
+}
+
+.mock-browser-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.mock-browser-url {
+  flex: 1;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-family: var(--font-geist-mono);
+  background: oklch(1 0 0 / 60%);
+  color: oklch(0.5 0.02 270);
+}
+
+.dark .mock-browser-url {
+  background: oklch(1 0 0 / 8%);
+  color: oklch(0.6 0 0);
+}
+
+.mock-browser-preview {
+  height: 120px;
+  background: linear-gradient(135deg, oklch(0.75 0.18 160 / 10%), oklch(0.75 0.15 80 / 15%), oklch(0.65 0.2 350 / 10%));
+}
+
+.dark .mock-browser-preview {
+  background: linear-gradient(135deg, oklch(0.75 0.18 160 / 8%), oklch(0.75 0.15 80 / 12%), oklch(0.65 0.2 350 / 8%));
+}
+
+/* ─── 10. Interactive Skill Expand ────────────────────────────────────────── */
+.skill-expand-content {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-out, opacity 0.3s ease-out, padding 0.3s ease-out;
+  opacity: 0;
+  padding-top: 0;
+}
+
+.skill-expand-content.expanded {
+  max-height: 80px;
+  opacity: 1;
+  padding-top: 8px;
+}
+
+/* ─── 11. Scroll Velocity Progress Bar ────────────────────────────────────── */
+.reading-progress-fast {
+  background: linear-gradient(90deg, oklch(0.75 0.18 160), oklch(0.75 0.2 50), oklch(0.65 0.2 350));
+  transition: width 0.1s linear, background 0.5s ease;
+}
+
+.reading-progress-slow {
+  background: linear-gradient(90deg, oklch(0.75 0.18 160), oklch(0.75 0.15 80), oklch(0.65 0.2 350));
+  transition: width 0.1s linear, background 0.5s ease;
+}
+
+/* ─── 12. Back-to-Top Progress Ring ───────────────────────────────────────── */
+.back-to-top-ring {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 50;
+  cursor: pointer;
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+.back-to-top-ring:hover {
+  transform: scale(1.1);
+}
+
+.back-to-top-ring svg {
+  transform: rotate(-90deg);
+}
+
+/* ─── 13. Personality Radar ──────────────────────────────────────────────── */
+.personality-radar {
+  position: relative;
+}
+
+.personality-radar canvas {
+  display: block;
+  margin: 0 auto;
 }

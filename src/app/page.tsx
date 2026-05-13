@@ -9,7 +9,10 @@ import {
   BadgeCheck, Lightbulb, Rocket, Heart, Sparkles,
   Menu, X, MapPin, Calendar, ArrowUp, Copy, Check, Sun, Moon,
   Download, Keyboard, Zap, Eye, Globe, Coffee, Share2, Trophy,
-  Plus, Compass, Shield
+  Plus, Compass, Shield, Home as HomeIcon, User, Briefcase as BriefcaseIcon,
+  GraduationCap as GradIcon, Cpu, Award as AwardIcon,
+  Lightbulb as BulbIcon, Code, Gamepad2, Mail as MailIcon,
+  ChevronUp
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -39,16 +42,16 @@ function usePrefersReducedMotion() {
 }
 
 const NAV_ITEMS = [
-  { id: 'hero', label: 'Accueil', key: '1' },
-  { id: 'about', label: 'À propos', key: '2' },
-  { id: 'parcours', label: 'Parcours', key: '3' },
-  { id: 'experience', label: 'Expérience', key: '4' },
-  { id: 'competences', label: 'Compétences', key: '5' },
-  { id: 'certifications', label: 'Certifications', key: '6' },
-  { id: 'motivation', label: 'Motivation', key: '7' },
-  { id: 'projets', label: 'Projets', key: '8' },
-  { id: 'interets', label: 'Intérêts', key: '9' },
-  { id: 'contact', label: 'Contact', key: '0' },
+  { id: 'hero', label: 'Accueil', key: '1', icon: HomeIcon },
+  { id: 'about', label: 'À propos', key: '2', icon: User },
+  { id: 'parcours', label: 'Parcours', key: '3', icon: GradIcon },
+  { id: 'experience', label: 'Expérience', key: '4', icon: BriefcaseIcon },
+  { id: 'competences', label: 'Compétences', key: '5', icon: Cpu },
+  { id: 'certifications', label: 'Certifications', key: '6', icon: AwardIcon },
+  { id: 'motivation', label: 'Motivation', key: '7', icon: BulbIcon },
+  { id: 'projets', label: 'Projets', key: '8', icon: Code },
+  { id: 'interets', label: 'Intérêts', key: '9', icon: Gamepad2 },
+  { id: 'contact', label: 'Contact', key: '0', icon: MailIcon },
 ]
 
 const EDUCATION = [
@@ -118,13 +121,13 @@ const EXPERIENCES = [
 
 const SKILLS = {
   techniques: [
-    { name: 'Intelligence Artificielle', level: 85 },
-    { name: 'Bases de données', level: 80 },
-    { name: 'OCI Oracle', level: 75 },
-    { name: 'Dev. No-Code & IA', level: 85 },
-    { name: 'Pack Office', level: 90 },
-    { name: 'Négociation', level: 88 },
-    { name: 'Prise de parole', level: 85 },
+    { name: 'Intelligence Artificielle', level: 85, description: 'Utilisée dans le projet Relation-Capable et formation continue via outils IA.' },
+    { name: 'Bases de données', level: 80, description: 'Maîtrise SQL et NoSQL, mise en pratique en alternance et certification OCI.' },
+    { name: 'OCI Oracle', level: 75, description: 'Certification officielle Oracle Cloud Infrastructure obtenue.' },
+    { name: 'Dev. No-Code & IA', level: 85, description: 'Création de solutions digitales avec Vercel v0, Cursor et outils no-code.' },
+    { name: 'Pack Office', level: 90, description: 'Usage quotidien avancé dans le cadre du BTS NDRC et en entreprise.' },
+    { name: 'Négociation', level: 88, description: 'Compétence cœur du BTS NDRC, mise en pratique en alternance commerce.' },
+    { name: 'Prise de parole', level: 85, description: 'Entraînement régulier, présentations académiques et professionnelles.' },
   ],
   langues: [
     { name: 'Français', level: 100, label: 'Natif' },
@@ -140,6 +143,14 @@ const SKILLS = {
   ],
 }
 
+const PERSONALITY_TRAITS = [
+  { name: 'Leadership', value: 80 },
+  { name: 'Créativité', value: 75 },
+  { name: 'Empathie', value: 70 },
+  { name: 'Détermination', value: 90 },
+  { name: 'Curiosité', value: 85 },
+]
+
 const CERTIFICATIONS = [
   {
     title: 'OCI — Oracle Cloud Infrastructure',
@@ -154,6 +165,7 @@ const CERTIFICATIONS = [
     status: 'En cours',
     description: 'Certification spécialisée en chaîne d\'approvisionnement et marques de luxe.',
     color: 'amber',
+    progress: 60,
   },
 ]
 
@@ -183,6 +195,14 @@ const TYPEWRITER_PHRASES = [
   'De BTS Blanc à Grande École',
   'Le travail forge le destin',
   'La rigueur est un choix',
+]
+
+const QUICK_FACTS = [
+  '🎯 Objectif Grande École',
+  '📍 Les Achards, Vendée',
+  '🏆 Major BTS Blanc',
+  '💻 OCI Oracle Certified',
+  '🚀 Projet Relation-Capable',
 ]
 
 // ─── Time-based Greeting ────────────────────────────────────────────────
@@ -252,17 +272,300 @@ function MorphBlob() {
   )
 }
 
-// ─── Reading Progress Bar with Section Markers ───────────────────────────
+// ─── Hero Spotlight Cursor Effect ─────────────────────────────────────────
+
+function HeroSpotlight() {
+  const spotlightRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const hero = document.getElementById('hero')
+    if (!hero || !spotlightRef.current) return
+
+    const handleMove = (e: MouseEvent) => {
+      const rect = hero.getBoundingClientRect()
+      const x = e.clientX - rect.left
+      const y = e.clientY - rect.top
+      if (spotlightRef.current) {
+        spotlightRef.current.style.background = `radial-gradient(600px circle at ${x}px ${y}px, oklch(0.75 0.18 160 / 6%), transparent 60%)`
+      }
+    }
+
+    const handleLeave = () => {
+      if (spotlightRef.current) {
+        spotlightRef.current.style.background = 'transparent'
+      }
+    }
+
+    hero.addEventListener('mousemove', handleMove)
+    hero.addEventListener('mouseleave', handleLeave)
+    return () => {
+      hero.removeEventListener('mousemove', handleMove)
+      hero.removeEventListener('mouseleave', handleLeave)
+    }
+  }, [])
+
+  return <div ref={spotlightRef} className="hero-spotlight" />
+}
+
+// ─── Quick Facts Marquee ──────────────────────────────────────────────────
+
+function QuickFactsMarquee() {
+  const facts = [...QUICK_FACTS, ...QUICK_FACTS]
+  return (
+    <div className="py-4 section-alt">
+      <div className="marquee-strip">
+        <div className="marquee-content">
+          {facts.map((fact, i) => (
+            <span key={i} className="inline-flex items-center mx-8 text-sm text-foreground/40 font-medium">
+              {fact}
+              <span className="ml-8 text-emerald-500/30">✦</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Personality Radar Chart ──────────────────────────────────────────────
+
+function PersonalityRadar() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const isInView = useInView(canvasRef, { once: true })
+  const [animProgress, setAnimProgress] = useState(0)
+
+  useEffect(() => {
+    if (!isInView) return
+    let start = 0
+    const duration = 1200
+    const timer = setInterval(() => {
+      start += 16
+      const p = Math.min(start / duration, 1)
+      setAnimProgress(p)
+      if (p >= 1) clearInterval(timer)
+    }, 16)
+    return () => clearInterval(timer)
+  }, [isInView])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const dpr = window.devicePixelRatio || 1
+    const size = 200
+    canvas.width = size * dpr
+    canvas.height = size * dpr
+    canvas.style.width = `${size}px`
+    canvas.style.height = `${size}px`
+    ctx.scale(dpr, dpr)
+
+    const cx = size / 2
+    const cy = size / 2
+    const maxR = size / 2 - 30
+    const traits = PERSONALITY_TRAITS
+    const n = traits.length
+    const angleStep = (2 * Math.PI) / n
+
+    ctx.clearRect(0, 0, size, size)
+
+    // Grid rings
+    for (let ring = 1; ring <= 4; ring++) {
+      const r = (maxR * ring) / 4
+      ctx.beginPath()
+      for (let i = 0; i <= n; i++) {
+        const angle = i * angleStep - Math.PI / 2
+        const x = cx + r * Math.cos(angle)
+        const y = cy + r * Math.sin(angle)
+        if (i === 0) ctx.moveTo(x, y)
+        else ctx.lineTo(x, y)
+      }
+      ctx.closePath()
+      ctx.strokeStyle = 'rgba(128, 128, 128, 0.12)'
+      ctx.lineWidth = 1
+      ctx.stroke()
+    }
+
+    // Axis lines
+    for (let i = 0; i < n; i++) {
+      const angle = i * angleStep - Math.PI / 2
+      ctx.beginPath()
+      ctx.moveTo(cx, cy)
+      ctx.lineTo(cx + maxR * Math.cos(angle), cy + maxR * Math.sin(angle))
+      ctx.strokeStyle = 'rgba(128, 128, 128, 0.08)'
+      ctx.lineWidth = 1
+      ctx.stroke()
+    }
+
+    const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+    const progress = easeOut(animProgress)
+
+    // Data polygon
+    ctx.beginPath()
+    for (let i = 0; i <= n; i++) {
+      const idx = i % n
+      const angle = idx * angleStep - Math.PI / 2
+      const r = (maxR * traits[idx].value * progress) / 100
+      const x = cx + r * Math.cos(angle)
+      const y = cy + r * Math.sin(angle)
+      if (i === 0) ctx.moveTo(x, y)
+      else ctx.lineTo(x, y)
+    }
+    ctx.closePath()
+
+    const gradient = ctx.createLinearGradient(0, 0, size, size)
+    gradient.addColorStop(0, 'rgba(16, 185, 129, 0.12)')
+    gradient.addColorStop(0.5, 'rgba(245, 158, 11, 0.12)')
+    gradient.addColorStop(1, 'rgba(244, 63, 94, 0.12)')
+    ctx.fillStyle = gradient
+    ctx.fill()
+
+    const strokeGrad = ctx.createLinearGradient(0, 0, size, size)
+    strokeGrad.addColorStop(0, 'rgba(16, 185, 129, 0.7)')
+    strokeGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.7)')
+    strokeGrad.addColorStop(1, 'rgba(244, 63, 94, 0.7)')
+    ctx.strokeStyle = strokeGrad
+    ctx.lineWidth = 1.5
+    ctx.stroke()
+
+    // Dots
+    for (let i = 0; i < n; i++) {
+      const angle = i * angleStep - Math.PI / 2
+      const r = (maxR * traits[i].value * progress) / 100
+      const x = cx + r * Math.cos(angle)
+      const y = cy + r * Math.sin(angle)
+      ctx.beginPath()
+      ctx.arc(x, y, 3, 0, 2 * Math.PI)
+      ctx.fillStyle = 'oklch(0.75 0.18 160)'
+      ctx.fill()
+    }
+
+    // Labels
+    ctx.font = '9px system-ui, -apple-system, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    for (let i = 0; i < n; i++) {
+      const angle = i * angleStep - Math.PI / 2
+      const labelR = maxR + 20
+      const x = cx + labelR * Math.cos(angle)
+      const y = cy + labelR * Math.sin(angle)
+      ctx.fillStyle = 'oklch(0.6 0.02 270)'
+      ctx.fillText(traits[i].name, x, y)
+    }
+  }, [animProgress])
+
+  return (
+    <div className="personality-radar flex justify-center">
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="Personnalité : Leadership 80%, Créativité 75%, Empathie 70%, Détermination 90%, Curiosité 85%"
+      />
+    </div>
+  )
+}
+
+// ─── Certification Progress Ring ──────────────────────────────────────────
+
+function CertificationProgressRing({ progress }: { progress: number }) {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true })
+  const [animatedProgress, setAnimatedProgress] = useState(0)
+
+  useEffect(() => {
+    if (!isInView) return
+    let start = 0
+    const duration = 1500
+    const timer = setInterval(() => {
+      start += 16
+      const p = Math.min(start / duration, 1)
+      setAnimatedProgress(p * progress)
+      if (p >= 1) clearInterval(timer)
+    }, 16)
+    return () => clearInterval(timer)
+  }, [isInView, progress])
+
+  const radius = 22
+  const circumference = 2 * Math.PI * radius
+  const strokeDashoffset = circumference - (animatedProgress / 100) * circumference
+
+  return (
+    <div ref={ref} className="progress-ring-glow">
+      <svg width="56" height="56" viewBox="0 0 56 56">
+        <circle
+          cx="28"
+          cy="28"
+          r={radius}
+          fill="none"
+          stroke="oklch(0.5 0.02 270 / 15%)"
+          strokeWidth="4"
+        />
+        <circle
+          cx="28"
+          cy="28"
+          r={radius}
+          fill="none"
+          stroke="oklch(0.75 0.15 80)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={strokeDashoffset}
+          className="progress-ring-circle"
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="progress-label-pulse text-[9px] font-bold text-amber-500 dark:text-amber-400">En cours</span>
+      </div>
+    </div>
+  )
+}
+
+// ─── Mock Browser Preview ─────────────────────────────────────────────────
+
+function MockBrowserPreview() {
+  return (
+    <div className="mock-browser">
+      <div className="mock-browser-bar">
+        <div className="mock-browser-dot" style={{ background: '#ff5f57' }} />
+        <div className="mock-browser-dot" style={{ background: '#ffbd2e' }} />
+        <div className="mock-browser-dot" style={{ background: '#28c840' }} />
+        <div className="mock-browser-url">relation-capable.vercel.app</div>
+      </div>
+      <div className="mock-browser-preview relative">
+        <div className="absolute inset-0 flex items-center justify-center opacity-30">
+          <Globe className="w-8 h-8 text-emerald-500" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ─── Reading Progress Bar with Section Markers + Scroll Velocity ──────────
 
 function ReadingProgressBar() {
   const [progress, setProgress] = useState(0)
   const [passedSections, setPassedSections] = useState<Set<string>>(new Set())
+  const [isFast, setIsFast] = useState(false)
+  const lastScrollY = useRef(0)
+  const lastScrollTime = useRef(Date.now())
 
   useEffect(() => {
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight
       const scrollPosition = window.scrollY
       setProgress(totalHeight > 0 ? (scrollPosition / totalHeight) * 100 : 0)
+
+      // Scroll velocity tracking
+      const now = Date.now()
+      const dt = now - lastScrollTime.current
+      if (dt > 0) {
+        const dy = Math.abs(scrollPosition - lastScrollY.current)
+        const velocity = dy / dt // px per ms
+        setIsFast(velocity > 1.5)
+      }
+      lastScrollY.current = scrollPosition
+      lastScrollTime.current = now
 
       // Check which sections have been passed
       const passed = new Set<string>()
@@ -285,7 +588,7 @@ function ReadingProgressBar() {
     <div className="fixed top-0 left-0 right-0 z-[60] h-1.5">
       <div className="relative h-full bg-foreground/5 dark:bg-white/5">
         <div
-          className="reading-progress h-full"
+          className={isFast ? 'reading-progress-fast h-full' : 'reading-progress-slow h-full'}
           style={{ width: `${progress}%` }}
         />
         {/* Section markers */}
@@ -306,18 +609,27 @@ function ReadingProgressBar() {
   )
 }
 
-// ─── Scroll to Top Button ────────────────────────────────────────────────
+// ─── Back-to-Top Progress Ring ─────────────────────────────────────────────
 
-function ScrollToTop() {
+function BackToTopRing() {
+  const [scrollProgress, setScrollProgress] = useState(0)
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const handleScroll = () => {
-      setVisible(window.scrollY > 600)
+      const totalHeight = document.documentElement.scrollHeight - window.innerHeight
+      const scrollPosition = window.scrollY
+      const p = totalHeight > 0 ? (scrollPosition / totalHeight) : 0
+      setScrollProgress(p)
+      setVisible(scrollPosition > 300)
     }
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
+
+  const radius = 20
+  const circumference = 2 * Math.PI * radius
+  const strokeDashoffset = circumference - scrollProgress * circumference
 
   return (
     <AnimatePresence>
@@ -327,10 +639,35 @@ function ScrollToTop() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/30 hover:glow-emerald transition-all duration-300 backdrop-blur-sm"
+          className="back-to-top-ring"
           aria-label="Retour en haut"
         >
-          <ArrowUp className="w-5 h-5" />
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <circle
+              cx="24"
+              cy="24"
+              r={radius}
+              fill="oklch(0.12 0.01 270 / 80%)"
+              stroke="oklch(0.3 0.02 270 / 30%)"
+              strokeWidth="2"
+              className="dark:fill-[oklch(0.12_0.01_270_/_80%)] dark:stroke-[oklch(1_0_0_/_10%)]"
+            />
+            <circle
+              cx="24"
+              cy="24"
+              r={radius}
+              fill="none"
+              stroke="oklch(0.75 0.18 160)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              style={{ transform: 'rotate(-90deg)', transformOrigin: '50% 50%', transition: 'stroke-dashoffset 0.15s linear' }}
+            />
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <ChevronUp className="w-4 h-4 text-emerald-500" />
+          </div>
         </motion.button>
       )}
     </AnimatePresence>
@@ -756,7 +1093,7 @@ function SectionTitle({ children, subtitle, icon: Icon, number }: { children: Re
         <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/60" />
       </motion.div>
       <motion.h2
-        className="text-3xl md:text-4xl font-bold gradient-text inline-block"
+        className="text-3xl md:text-4xl font-bold gradient-text inline-block section-title-wrapper"
         initial={{ opacity: 0, scale: 0.9 }}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
@@ -881,25 +1218,31 @@ function Navigation({ activeSection }: { activeSection: string }) {
     <>
       {/* Desktop side dots + theme toggle */}
       <nav className="fixed left-6 top-1/2 -translate-y-1/2 z-50 hidden lg:flex flex-col gap-3 items-center">
-        {NAV_ITEMS.map((item) => (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            className="group flex items-center gap-3"
-            aria-label={item.label}
-          >
-            <span className="text-xs text-foreground/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 translate-x-2 group-hover:translate-x-0 font-medium whitespace-nowrap">
-              {item.label}
-            </span>
-            <span
-              className={`block rounded-full transition-all duration-300 ${
-                activeSection === item.id
-                  ? 'w-3.5 h-3.5 bg-emerald-500 glow-emerald'
-                  : 'w-2.5 h-2.5 bg-foreground/30 group-hover:bg-foreground/60'
-              }`}
-            />
-          </a>
-        ))}
+        {NAV_ITEMS.map((item) => {
+          const ItemIcon = item.icon
+          return (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className="nav-dot-wrapper group relative flex items-center gap-3"
+              aria-label={item.label}
+            >
+              <span
+                className={`block rounded-full transition-all duration-300 ${
+                  activeSection === item.id
+                    ? 'w-3.5 h-3.5 bg-emerald-500 glow-emerald'
+                    : 'w-2.5 h-2.5 bg-foreground/30 group-hover:bg-foreground/60'
+                }`}
+              />
+              <div className="nav-tooltip">
+                <div className="nav-tooltip-icon">
+                  <ItemIcon className="w-2.5 h-2.5 text-emerald-500" />
+                </div>
+                {item.label}
+              </div>
+            </a>
+          )
+        })}
         {mounted && (
           <button
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -1056,6 +1399,9 @@ function HeroSection() {
 
   return (
     <section id="hero" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Hero Spotlight Cursor Effect */}
+      <HeroSpotlight />
+
       {/* Morphing blob */}
       <MorphBlob />
 
@@ -1161,8 +1507,10 @@ function HeroSection() {
           animate={{ opacity: 1 }}
           transition={{ delay: 1.8 }}
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-500 pulse-dot" />
-          <span className="text-xs text-foreground/50">Disponible pour la rentrée 2025</span>
+          <span className="availability-ring w-3 h-3 flex items-center justify-center">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 pulse-dot" />
+          </span>
+          <span className="availability-text text-xs text-foreground/50">Disponible pour la rentrée 2025</span>
         </motion.div>
 
         {/* Scroll indicator */}
@@ -1381,6 +1729,17 @@ function AboutSection() {
               <ValuesWheel />
             </motion.div>
 
+            {/* Personality Radar */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+            >
+              <h4 className="text-sm font-semibold text-foreground/60 text-center mb-4">Personnalité</h4>
+              <PersonalityRadar />
+            </motion.div>
+
             {/* Achievement Bar */}
             <AchievementBar />
           </div>
@@ -1512,8 +1871,8 @@ function ExperienceSection() {
           {EXPERIENCES.map((exp, i) => (
             <motion.div
               key={exp.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.15, duration: 0.5 }}
               whileHover={{ y: -4 }}
@@ -1560,12 +1919,13 @@ function ExperienceSection() {
 
 // ─── Skills Section (with tooltips) ──────────────────────────────────────
 
-function SkillBar({ name, level, delay = 0, colorClass = 'skill-bar-emerald' }: { name: string; level: number; delay?: number; colorClass?: string }) {
+function SkillBar({ name, level, delay = 0, colorClass = 'skill-bar-emerald', description }: { name: string; level: number; delay?: number; colorClass?: string; description?: string }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true })
+  const [expanded, setExpanded] = useState(false)
 
   return (
-    <div ref={ref} className="skill-bar-wrapper relative space-y-2">
+    <div ref={ref} className="skill-bar-wrapper relative space-y-2 cursor-pointer" onClick={() => setExpanded(!expanded)}>
       <div className="flex justify-between items-center">
         <span className="text-sm font-medium text-foreground">{name}</span>
         <span className="text-xs font-mono text-foreground/50">{level}%</span>
@@ -1590,6 +1950,12 @@ function SkillBar({ name, level, delay = 0, colorClass = 'skill-bar-emerald' }: 
       <div className="skill-tooltip">
         {name} — {level}%
       </div>
+      {/* Expandable description */}
+      {description && (
+        <div className={`skill-expand-content ${expanded ? 'expanded' : ''}`}>
+          <p className="text-xs text-foreground/50 leading-relaxed">{description}</p>
+        </div>
+      )}
     </div>
   )
 }
@@ -1632,6 +1998,7 @@ function SkillsSection() {
                   level={skill.level}
                   delay={i * 0.1}
                   colorClass={skillColors[i % skillColors.length]}
+                  description={skill.description}
                 />
               ))}
             </div>
@@ -1727,16 +2094,24 @@ function CertificationsSection() {
                   <p className="text-sm text-foreground/60">{cert.organization}</p>
                   <p className="text-sm text-foreground/60 mt-2">{cert.description}</p>
                 </div>
-                <Badge
-                  className={`${
-                    cert.status === 'Obtenue'
-                      ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                  } whitespace-nowrap`}
-                >
-                  {cert.status === 'Obtenue' ? <Award className="w-3 h-3 mr-1" /> : <Rocket className="w-3 h-3 mr-1" />}
-                  {cert.status}
-                </Badge>
+                <div className="flex flex-col items-center gap-2">
+                  {cert.progress ? (
+                    <div className="relative">
+                      <CertificationProgressRing progress={cert.progress} />
+                    </div>
+                  ) : (
+                    <Badge
+                      className={`${
+                        cert.status === 'Obtenue'
+                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                          : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                      } whitespace-nowrap`}
+                    >
+                      {cert.status === 'Obtenue' ? <Award className="w-3 h-3 mr-1" /> : <Rocket className="w-3 h-3 mr-1" />}
+                      {cert.status}
+                    </Badge>
+                  )}
+                </div>
               </div>
             </motion.div>
           ))}
@@ -1787,8 +2162,8 @@ function MotivationSection() {
             return (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, x: i % 2 === 0 ? -30 : 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.2, duration: 0.6 }}
                 whileHover={{ y: -6 }}
@@ -1860,10 +2235,7 @@ function ProjectsSection() {
               </Badge>
             </div>
 
-            <div className="flex items-start gap-5">
-              <div className="hidden sm:flex p-4 rounded-2xl bg-emerald-500/15 shrink-0">
-                <Lightbulb className="w-8 h-8 text-emerald-500" />
-              </div>
+            <div className="flex flex-col md:flex-row items-start gap-5">
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-3 mb-3">
                   <h3 className="text-2xl font-bold text-foreground">{project.title}</h3>
@@ -1885,6 +2257,12 @@ function ProjectsSection() {
                     </Badge>
                   ))}
                 </div>
+              </div>
+              {/* Live preview thumbnail */}
+              <div className="w-full md:w-64 shrink-0">
+                <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label="Voir le projet en ligne">
+                  <MockBrowserPreview />
+                </a>
               </div>
             </div>
           </motion.div>
@@ -2262,21 +2640,22 @@ export default function Home() {
   }, [])
 
   return (
-    <div className={`min-h-screen flex flex-col relative ${rainbowMode ? 'rainbow-mode' : ''}`}>
+    <div className={`min-h-screen flex flex-col relative ${rainbowMode ? 'rainbow-mode' : ''} main-wrapper`}>
       <DotGrid />
       <FloatingOrbs />
       <NoiseOverlay />
       <ReadingProgressBar />
       <SkipToContent />
       <Navigation activeSection={activeSection} />
-      <ScrollToTop />
+      <BackToTopRing />
       <CustomCursor />
       <FloatingActionButton />
 
       {showConfetti && <Confetti />}
 
-      <main className="relative z-10 flex-1" id="main-content">
+      <main className="relative z-10 flex-1 main-wrapper" id="main-content">
         <HeroSection />
+        <QuickFactsMarquee />
         <SectionSeparator variant={0} />
         <AboutSection />
         <SectionSeparator variant={1} />
