@@ -1368,3 +1368,242 @@ body,
   display: block;
   margin: 0 auto;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NEW STYLES — Task 8 Enhancements
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1. Animated Text Highlight Underline ────────────────────────────────── */
+@keyframes highlight-underline-draw {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.highlight-keyword {
+  position: relative;
+  display: inline;
+}
+
+.highlight-keyword::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  height: 3px;
+  width: 0;
+  border-radius: 2px;
+  animation: highlight-underline-draw 0.8s ease-out forwards;
+}
+
+.highlight-keyword-emerald::after {
+  background: linear-gradient(90deg, oklch(0.75 0.18 160 / 60%), oklch(0.75 0.18 160 / 30%));
+}
+
+.highlight-keyword-amber::after {
+  background: linear-gradient(90deg, oklch(0.75 0.15 80 / 60%), oklch(0.75 0.15 80 / 30%));
+}
+
+.highlight-keyword-rose::after {
+  background: linear-gradient(90deg, oklch(0.65 0.2 350 / 60%), oklch(0.65 0.2 350 / 30%));
+}
+
+.highlight-keyword-cyan::after {
+  background: linear-gradient(90deg, oklch(0.75 0.12 200 / 60%), oklch(0.75 0.12 200 / 30%));
+}
+
+.highlight-keyword-gradient::after {
+  background: linear-gradient(90deg, oklch(0.75 0.18 160 / 60%), oklch(0.75 0.15 80 / 60%), oklch(0.65 0.2 350 / 60%));
+}
+
+/* ─── 3. Timeline Pulse Dots ─────────────────────────────────────────────── */
+@keyframes timeline-pulse-travel {
+  0% { top: 0%; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+.timeline-pulse-dot {
+  position: absolute;
+  left: 19px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: oklch(0.75 0.18 160);
+  box-shadow: 0 0 8px oklch(0.75 0.18 160 / 60%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ─── 4. Card Border Glow on Scroll Into View ─────────────────────────────── */
+@keyframes card-border-glow {
+  0% { box-shadow: 0 0 0px oklch(0.75 0.18 160 / 0%), 0 1px 3px oklch(0 0 0 / 5%), 0 0 0 1px oklch(0 0 0 / 5%); }
+  30% { box-shadow: 0 0 20px oklch(0.75 0.18 160 / 25%), 0 0 40px oklch(0.75 0.18 160 / 10%), 0 1px 3px oklch(0 0 0 / 5%), 0 0 0 1px oklch(0.75 0.18 160 / 30%); }
+  100% { box-shadow: 0 0 0px oklch(0.75 0.18 160 / 0%), 0 1px 3px oklch(0 0 0 / 5%), 0 0 0 1px oklch(0 0 0 / 5%); }
+}
+
+.dark .card-glow-in {
+  animation: card-border-glow-dark 1s ease-out forwards;
+}
+
+@keyframes card-border-glow-dark {
+  0% { box-shadow: 0 0 0px oklch(0.75 0.18 160 / 0%); }
+  30% { box-shadow: 0 0 20px oklch(0.75 0.18 160 / 20%), 0 0 40px oklch(0.75 0.18 160 / 8%); }
+  100% { box-shadow: 0 0 0px oklch(0.75 0.18 160 / 0%); }
+}
+
+.card-glow-in {
+  animation: card-border-glow 1s ease-out forwards;
+}
+
+/* ─── 5. Footer Animated Spectrum Gradient Line ───────────────────────────── */
+@keyframes spectrum-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 300% 50%; }
+}
+
+.footer-spectrum-line {
+  height: 3px;
+  background: linear-gradient(90deg, oklch(0.75 0.18 160), oklch(0.75 0.15 80), oklch(0.65 0.2 350), oklch(0.75 0.12 200), oklch(0.75 0.18 160));
+  background-size: 300% 100%;
+  animation: spectrum-shift 8s linear infinite;
+  border-radius: 2px;
+}
+
+/* ─── 6. Badge Hover Micro-Animation ──────────────────────────────────────── */
+.badge-hover-animate {
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.badge-hover-animate:hover {
+  transform: scale(1.08) rotate(1deg);
+  filter: brightness(1.15);
+}
+
+/* ─── 7. Hero Scroll Indicator Bounce ─────────────────────────────────────── */
+@keyframes gentle-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+.scroll-bounce-active {
+  animation: gentle-bounce 2s ease-in-out infinite;
+}
+
+.scroll-bounce-paused {
+  animation: none;
+}
+
+/* ─── Feature: Reading Time Pill Badge ─────────────────────────────────────── */
+.reading-time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  background: oklch(0.75 0.18 160 / 8%);
+  color: oklch(0.55 0.18 160);
+  border: 1px solid oklch(0.75 0.18 160 / 15%);
+}
+
+.dark .reading-time-pill {
+  background: oklch(0.75 0.18 160 / 10%);
+  color: oklch(0.75 0.18 160);
+  border-color: oklch(0.75 0.18 160 / 20%);
+}
+
+/* ─── Feature: Mobile Section Indicator Toast ──────────────────────────────── */
+.mobile-section-indicator {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  z-index: 55;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  background: oklch(0.12 0.01 270 / 90%);
+  color: oklch(0.95 0 0);
+  border: 1px solid oklch(0.75 0.18 160 / 30%);
+  box-shadow: 0 4px 20px oklch(0 0 0 / 30%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+:root .mobile-section-indicator {
+  background: oklch(1 0 0 / 90%);
+  color: oklch(0.12 0.02 270);
+  border-color: oklch(0.55 0.18 160 / 20%);
+  box-shadow: 0 4px 20px oklch(0 0 0 / 10%);
+}
+
+/* ─── Feature: Live Status Dot ─────────────────────────────────────────────── */
+.live-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: oklch(0.75 0.18 160);
+}
+
+.live-dot-circle {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: oklch(0.75 0.18 160);
+  animation: pulse-dot 2s ease-in-out infinite;
+  box-shadow: 0 0 6px oklch(0.75 0.18 160 / 50%);
+}
+
+/* ─── Feature: Project Tooltip ──────────────────────────────────────────────── */
+.project-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 20;
+  background: oklch(0.12 0.01 270);
+  color: oklch(0.95 0 0);
+  border: 1px solid oklch(0.75 0.18 160 / 30%);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 30%);
+}
+
+:root .project-tooltip {
+  background: oklch(1 0 0);
+  color: oklch(0.12 0.02 270);
+  border-color: oklch(0.55 0.18 160 / 20%);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 12%);
+}
+
+.project-card-wrapper:hover .project-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* ─── Feature: Skill Comparison Arrow ───────────────────────────────────────── */
+.skill-comparison-arrow {
+  font-size: 0.6rem;
+  margin-left: 4px;
+  font-weight: 700;
+}
+
+.skill-above-avg {
+  color: oklch(0.75 0.18 160);
+}
+
+.skill-below-avg {
+  color: oklch(0.75 0.15 80);
+}
