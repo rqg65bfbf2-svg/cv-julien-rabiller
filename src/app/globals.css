@@ -518,3 +518,257 @@ html {
   background: oklch(1 0 0 / 5%);
   color: oklch(0.6 0 0);
 }
+
+/* ─── 3D Tilt Card Effect ──────────────────────────────────────────────── */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+}
+
+.tilt-card:hover {
+  box-shadow: 0 20px 40px oklch(0 0 0 / 10%), 0 0 0 1px oklch(0.75 0.18 160 / 15%);
+}
+
+.dark .tilt-card:hover {
+  box-shadow: 0 20px 40px oklch(0 0 0 / 30%), 0 0 0 1px oklch(0.75 0.18 160 / 15%);
+}
+
+.tilt-card-inner {
+  transform: translateZ(20px);
+}
+
+/* ─── Animated Gradient Skill Bars ─────────────────────────────────────── */
+@keyframes gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.skill-bar-emerald {
+  background: linear-gradient(90deg, oklch(0.75 0.18 160), oklch(0.65 0.15 140), oklch(0.75 0.18 160));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease-in-out infinite;
+}
+
+.skill-bar-amber {
+  background: linear-gradient(90deg, oklch(0.75 0.15 80), oklch(0.7 0.18 60), oklch(0.75 0.15 80));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+
+.skill-bar-rose {
+  background: linear-gradient(90deg, oklch(0.65 0.2 350), oklch(0.6 0.22 330), oklch(0.65 0.2 350));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+.skill-bar-cyan {
+  background: linear-gradient(90deg, oklch(0.75 0.12 200), oklch(0.7 0.14 220), oklch(0.75 0.12 200));
+  background-size: 200% 100%;
+  animation: gradient-flow 3s ease-in-out infinite;
+  animation-delay: 1.5s;
+}
+
+/* ─── Focus-Visible Accessibility ──────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid oklch(0.75 0.18 160);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ─── Section Number Badge ─────────────────────────────────────────────── */
+.section-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-geist-mono);
+  background: linear-gradient(135deg, oklch(0.55 0.18 160 / 15%), oklch(0.6 0.15 80 / 15%));
+  color: oklch(0.55 0.18 160);
+  border: 1px solid oklch(0.55 0.18 160 / 20%);
+}
+
+.dark .section-number {
+  background: linear-gradient(135deg, oklch(0.75 0.18 160 / 15%), oklch(0.75 0.15 80 / 15%));
+  color: oklch(0.75 0.18 160);
+  border-color: oklch(0.75 0.18 160 / 20%);
+}
+
+/* ─── Print Stylesheet ─────────────────────────────────────────────────── */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  .fixed, [class*="fixed"] {
+    display: none !important;
+  }
+
+  .noise-overlay, .dot-grid, .floating-orbs,
+  [class*="animate-float"], [class*="animate-orbit"],
+  [class*="animate-twinkle"], [class*="confetti"],
+  .reading-progress, [class*="scroll-to-top"],
+  nav, .skip-to-content, .hero-particles {
+    display: none !important;
+  }
+
+  .animated-border {
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    background: white !important;
+    break-inside: avoid;
+  }
+
+  .animated-border::before {
+    display: none !important;
+  }
+
+  .gradient-text, .gradient-text-alt {
+    -webkit-text-fill-color: oklch(0.55 0.18 160) !important;
+    background: none !important;
+  }
+
+  section {
+    page-break-inside: avoid;
+  }
+
+  .wave-divider {
+    display: none !important;
+  }
+
+  footer {
+    border-top: 1px solid #ddd !important;
+  }
+}
+
+/* ─── Custom Cursor for Interactive Elements ───────────────────────────── */
+@media (hover: hover) {
+  .cursor-glow {
+    cursor: none;
+  }
+
+  .custom-cursor {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid oklch(0.75 0.18 160);
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease-out, opacity 0.2s, width 0.2s, height 0.2s, border-color 0.2s;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+
+  .custom-cursor.visible {
+    opacity: 1;
+  }
+
+  .custom-cursor.hovering {
+    width: 40px;
+    height: 40px;
+    border-color: oklch(0.75 0.15 80);
+    background: oklch(0.75 0.18 160 / 10%);
+  }
+
+  .custom-cursor.clicking {
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+}
+
+/* ─── Animated Underline for Section Titles ─────────────────────────────── */
+@keyframes underline-grow {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+.section-underline {
+  display: block;
+  height: 2px;
+  margin: 0.75rem auto 0;
+  background: linear-gradient(90deg, oklch(0.75 0.18 160), oklch(0.75 0.15 80), oklch(0.65 0.2 350));
+  border-radius: 2px;
+  animation: underline-grow 0.8s ease-out forwards;
+  max-width: 120px;
+}
+
+/* ─── Stagger reveal animation ─────────────────────────────────────────── */
+@keyframes stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stagger-item {
+  animation: stagger-in 0.5s ease-out forwards;
+  opacity: 0;
+}
+
+/* ─── Easter egg rainbow border ────────────────────────────────────────── */
+@keyframes rainbow-shift {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+.rainbow-mode .animated-border::before {
+  animation: rainbow-shift 2s linear infinite;
+}
+
+.rainbow-mode .gradient-text {
+  animation: rainbow-shift 2s linear infinite;
+}
+
+/* ─── Enhanced Card Hover Depth ─────────────────────────────────────────── */
+.animated-border {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.animated-border:hover {
+  transform: translateY(-2px);
+}
+
+.dark .animated-border:hover {
+  box-shadow: 0 8px 30px oklch(0 0 0 / 30%), 0 0 0 1px oklch(0.75 0.18 160 / 20%);
+}
+
+.animated-border:hover {
+  box-shadow: 0 8px 30px oklch(0 0 0 / 8%), 0 0 0 1px oklch(0.55 0.18 160 / 15%);
+}
+
+/* ─── Toast animation ──────────────────────────────────────────────────── */
+@keyframes toast-in {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes toast-out {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(20px); opacity: 0; }
+}
+
+/* ─── Pulse dot for live status ─────────────────────────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+}
+
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+/* ─── Magnetic button effect ────────────────────────────────────────────── */
+.magnetic-btn {
+  transition: transform 0.2s ease-out;
+}

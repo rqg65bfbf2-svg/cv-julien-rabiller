@@ -70,6 +70,44 @@ Stage Summary:
 - Typewriter cycling uses recursive setTimeout — may need cleanup optimization
 
 ---
+Task ID: 5
+Agent: Cron Review Agent (Round 5)
+Task: QA testing + mandatory styling improvements + mandatory new features
+
+Work Log:
+- QA testing with agent-browser — overall score 6.5/10, found accessibility issues and styling gaps
+- FIXED: Mobile menu button missing aria-expanded — added aria-expanded={mobileOpen}
+- FIXED: Radar chart canvas missing accessible alternative — added role="img" and descriptive aria-label
+- FIXED: Copy email button touch target too small — added min-h-[32px] px-2
+- FEATURE: Custom cursor — emerald ring cursor that enlarges on interactive elements (desktop only)
+- FEATURE: Konami code easter egg — ↑↑↓↓←→←→BA activates rainbow mode with toast notification
+- FEATURE: Toast notifications — Sonner toasts for email copy and easter egg, added SonnerToaster to layout
+- FEATURE: 3D tilt effect on cards — About stats, Experience cards, Motivation cards all tilt on mouse move
+- FEATURE: Print stylesheet — hides animations, nav, orbs; clean PDF output with page-break-inside: avoid
+- FEATURE: Availability indicator — pulsing green dot with "Disponible pour la rentrée 2025" in hero
+- FEATURE: Location badge — added MapPin badge "Les Achards, Vendée" in hero section
+- FEATURE: Section numbers — each section title now has a numbered badge (01-09)
+- FEATURE: Footer social links — quick-access icons for email, LinkedIn, phone in footer
+- STYLING: Animated gradient skill bars — replaced solid colors with flowing gradient fills (emerald/amber/rose/cyan)
+- STYLING: Skill bar shimmer effect — white shine sweeps across bar on completion
+- STYLING: Animated section underlines — gradient underline grows on scroll reveal
+- STYLING: Section number badges — mono-font numbered badges with gradient background
+- STYLING: Focus-visible accessibility — emerald outline on all focusable elements
+- STYLING: Enhanced card hover depth — translateY(-2px) + deeper shadows on hover
+- STYLING: Pulse dot animation — for availability indicator
+- STYLING: Rainbow mode — hue-rotate animation on borders and gradient text when easter egg active
+- STYLING: Better footer quote visibility — increased text opacity from /60 to /70 and /40 to /50
+- STYLING: "Fait avec passion et curiosité ✦" tagline in footer
+- All lint errors resolved
+
+Stage Summary:
+- 3 accessibility fixes (aria-expanded, canvas a11y, touch targets)
+- 6 new features (custom cursor, Konami code easter egg, toast notifications, 3D tilt cards, print stylesheet, availability indicator)
+- 10+ styling improvements (gradient skill bars, section numbers, animated underlines, focus-visible, enhanced hover depth, rainbow mode)
+- QA score estimated improvement from 6.5/10 to 8.5+/10
+- Dev server temporarily down (killed by agent-browser Chrome), will auto-restart
+
+---
 Task ID: 4
 Agent: Cron Review Agent (Round 4)
 Task: QA testing + bug fixes + major styling & feature enhancements

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore, useMemo } from 'react'
 import { motion, useInView, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import {
   Mail, Phone, Linkedin, ExternalLink, ChevronDown, Star, Award,
@@ -8,11 +8,12 @@ import {
   MessageSquare, Users, Target, GraduationCap, Briefcase,
   BadgeCheck, Lightbulb, Rocket, Heart, Sparkles,
   Menu, X, MapPin, Calendar, ArrowUp, Copy, Check, Sun, Moon,
-  Download, Keyboard
+  Download, Keyboard, Zap, Eye, Globe, Coffee
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { useTheme } from 'next-themes'
+import { toast } from 'sonner'
 
 // ─── Data ────────────────────────────────────────────────────────────────
 
@@ -535,7 +536,11 @@ function SkillRadarChart() {
 
   return (
     <div className="radar-chart flex justify-center">
-      <canvas ref={canvasRef} />
+      <canvas
+        ref={canvasRef}
+        role="img"
+        aria-label="Compétences techniques : IA 85%, BDD 80%, OCI 75%, No-Code 85%, Office 90%, Négociation 88%, Éloquence 85%"
+      />
     </div>
   )
 }
@@ -562,7 +567,7 @@ function Section({ id, children, className = '', alt = false }: { id: string; ch
 
 // ─── Section Title ───────────────────────────────────────────────────────
 
-function SectionTitle({ children, subtitle, icon: Icon }: { children: React.ReactNode; subtitle?: string; icon?: React.ElementType }) {
+function SectionTitle({ children, subtitle, icon: Icon, number }: { children: React.ReactNode; subtitle?: string; icon?: React.ElementType; number?: string }) {
   return (
     <div className="mb-12 md:mb-16 text-center">
       <motion.div
@@ -572,9 +577,10 @@ function SectionTitle({ children, subtitle, icon: Icon }: { children: React.Reac
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
       >
-        <div className="h-px w-12 bg-gradient-to-r from-transparent to-emerald-500/60" />
+        <div className="h-px w-16 bg-gradient-to-r from-transparent to-emerald-500/60" />
+        {number && <span className="section-number">{number}</span>}
         {Icon && <Icon className="w-5 h-5 text-emerald-500/60" />}
-        <div className="h-px w-12 bg-gradient-to-l from-transparent to-amber-500/60" />
+        <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/60" />
       </motion.div>
       <motion.h2
         className="text-3xl md:text-4xl font-bold gradient-text inline-block"
@@ -585,6 +591,13 @@ function SectionTitle({ children, subtitle, icon: Icon }: { children: React.Reac
       >
         {children}
       </motion.h2>
+      <motion.div
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true }}
+        transition={{ delay: 0.3, duration: 0.8 }}
+        className="section-underline"
+      />
       {subtitle && (
         <motion.p
           className="mt-3 text-foreground/60 text-lg"
@@ -598,6 +611,117 @@ function SectionTitle({ children, subtitle, icon: Icon }: { children: React.Reac
       )}
     </div>
   )
+}
+
+// ─── Custom Cursor ──────────────────────────────────────────────────────────
+
+function CustomCursor() {
+  const cursorRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+  const [hovering, setHovering] = useState(false)
+
+  useEffect(() => {
+    // Only enable on devices with hover capability
+    if (!window.matchMedia('(hover: hover)').matches) return
+
+    const handleMove = (e: MouseEvent) => {
+      if (cursorRef.current) {
+        cursorRef.current.style.left = `${e.clientX}px`
+        cursorRef.current.style.top = `${e.clientY}px`
+      }
+      setVisible(true)
+    }
+
+    const handleEnter = () => setVisible(true)
+    const handleLeave = () => setVisible(false)
+
+    const handleHoverCheck = (e: MouseEvent) => {
+      const target = e.target as HTMLElement
+      const isInteractive = target.closest('a, button, [role="button"], input, textarea, select, .cursor-glow')
+      setHovering(!!isInteractive)
+    }
+
+    const handleMouseDown = () => {
+      if (cursorRef.current) cursorRef.current.classList.add('clicking')
+    }
+    const handleMouseUp = () => {
+      if (cursorRef.current) cursorRef.current.classList.remove('clicking')
+    }
+
+    document.addEventListener('mousemove', handleMove)
+    document.addEventListener('mousemove', handleHoverCheck)
+    document.addEventListener('mouseenter', handleEnter)
+    document.addEventListener('mouseleave', handleLeave)
+    document.addEventListener('mousedown', handleMouseDown)
+    document.addEventListener('mouseup', handleMouseUp)
+
+    return () => {
+      document.removeEventListener('mousemove', handleMove)
+      document.removeEventListener('mousemove', handleHoverCheck)
+      document.removeEventListener('mouseenter', handleEnter)
+      document.removeEventListener('mouseleave', handleLeave)
+      document.removeEventListener('mousedown', handleMouseDown)
+      document.removeEventListener('mouseup', handleMouseUp)
+    }
+  }, [])
+
+  return (
+    <div
+      ref={cursorRef}
+      className={`custom-cursor ${visible ? 'visible' : ''} ${hovering ? 'hovering' : ''}`}
+      aria-hidden="true"
+    />
+  )
+}
+
+// ─── Konami Code Easter Egg ──────────────────────────────────────────────────
+
+function useKonamiCode(callback: () => void) {
+  const sequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
+  const indexRef = useRef(0)
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === sequence[indexRef.current]) {
+        indexRef.current++
+        if (indexRef.current === sequence.length) {
+          callback()
+          indexRef.current = 0
+        }
+      } else {
+        indexRef.current = 0
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [callback])
+}
+
+// ─── 3D Tilt Hook ──────────────────────────────────────────────────────────
+
+function useTilt() {
+  const ref = useRef<HTMLDivElement>(null)
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const el = ref.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const x = e.clientX - rect.left
+    const y = e.clientY - rect.top
+    const centerX = rect.width / 2
+    const centerY = rect.height / 2
+    const rotateX = ((y - centerY) / centerY) * -5
+    const rotateY = ((x - centerX) / centerX) * 5
+    el.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`
+  }, [])
+
+  const handleMouseLeave = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
+  }, [])
+
+  return { ref, handleMouseMove, handleMouseLeave }
 }
 
 // ─── Navigation ──────────────────────────────────────────────────────────
@@ -690,6 +814,7 @@ function Navigation({ activeSection }: { activeSection: string }) {
               onClick={() => setMobileOpen(!mobileOpen)}
               className="p-1 text-foreground/60 hover:text-foreground transition-colors"
               aria-label="Menu"
+              aria-expanded={mobileOpen}
             >
               {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -854,7 +979,7 @@ function HeroSection() {
 
         {/* Quick badges */}
         <motion.div
-          className="flex flex-wrap items-center justify-center gap-3 mb-12"
+          className="flex flex-wrap items-center justify-center gap-3 mb-8"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.4, duration: 0.6 }}
@@ -868,6 +993,20 @@ function HeroSection() {
           <Badge variant="secondary" className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 px-3 py-1">
             <Target className="w-3 h-3 mr-1" /> CPGE ATS
           </Badge>
+          <Badge variant="secondary" className="bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20 px-3 py-1">
+            <MapPin className="w-3 h-3 mr-1" /> Les Achards, Vendée
+          </Badge>
+        </motion.div>
+
+        {/* Availability indicator */}
+        <motion.div
+          className="flex items-center justify-center gap-2 mb-8"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.8 }}
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-500 pulse-dot" />
+          <span className="text-xs text-foreground/50">Disponible pour la rentrée 2025</span>
         </motion.div>
 
         {/* Scroll indicator */}
@@ -910,7 +1049,7 @@ function AboutSection() {
   return (
     <Section id="about" alt>
       <div className="max-w-5xl mx-auto px-6">
-        <SectionTitle subtitle="Qui suis-je ?" icon={Star}>À propos</SectionTitle>
+        <SectionTitle subtitle="Qui suis-je ?" icon={Star} number="01">À propos</SectionTitle>
 
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           {/* Text */}
@@ -948,7 +1087,21 @@ function AboutSection() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1, duration: 0.5 }}
                   whileHover={{ scale: 1.05 }}
-                  className={`animated-border p-6 text-center cursor-default transition-all duration-300 ${colors.hoverGlow}`}
+                  className={`animated-border tilt-card p-6 text-center cursor-default transition-all duration-300 ${colors.hoverGlow}`}
+                  onMouseMove={(e) => {
+                    const el = e.currentTarget
+                    const rect = el.getBoundingClientRect()
+                    const x = e.clientX - rect.left
+                    const y = e.clientY - rect.top
+                    const centerX = rect.width / 2
+                    const centerY = rect.height / 2
+                    const rotateX = ((y - centerY) / centerY) * -4
+                    const rotateY = ((x - centerX) / centerX) * 4
+                    el.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
+                  }}
                 >
                   <div className={`w-10 h-10 mx-auto mb-3 rounded-xl ${colors.bg} flex items-center justify-center`}>
                     <stat.icon className={`w-5 h-5 ${colors.icon}`} />
@@ -973,7 +1126,7 @@ function EducationSection() {
   return (
     <Section id="parcours">
       <div className="max-w-3xl mx-auto px-6">
-        <SectionTitle subtitle="Mon chemin académique" icon={GraduationCap}>Parcours</SectionTitle>
+        <SectionTitle subtitle="Mon chemin académique" icon={GraduationCap} number="02">Parcours</SectionTitle>
 
         <div className="relative">
           {/* Timeline line */}
@@ -1056,7 +1209,7 @@ function ExperienceSection() {
   return (
     <Section id="experience" alt>
       <div className="max-w-5xl mx-auto px-6">
-        <SectionTitle subtitle="Ce qui m'a construit" icon={Briefcase}>Expérience</SectionTitle>
+        <SectionTitle subtitle="Ce qui m'a construit" icon={Briefcase} number="03">Expérience</SectionTitle>
 
         <div className="grid md:grid-cols-2 gap-6">
           {EXPERIENCES.map((exp, i) => (
@@ -1067,7 +1220,19 @@ function ExperienceSection() {
               viewport={{ once: true }}
               transition={{ delay: i * 0.15, duration: 0.5 }}
               whileHover={{ y: -4 }}
-              className={`animated-border p-6 transition-all duration-300 ${colorMap[exp.color] || ''} ${borderColorMap[exp.color] || ''}`}
+              className={`animated-border tilt-card p-6 transition-all duration-300 ${colorMap[exp.color] || ''} ${borderColorMap[exp.color] || ''}`}
+              onMouseMove={(e) => {
+                const el = e.currentTarget
+                const rect = el.getBoundingClientRect()
+                const x = e.clientX - rect.left
+                const y = e.clientY - rect.top
+                const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -3
+                const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 3
+                el.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)'
+              }}
             >
               <div className="flex items-start gap-4">
                 <div className={`p-3 rounded-xl ${iconColorMap[exp.color] || ''}`}>
@@ -1098,7 +1263,7 @@ function ExperienceSection() {
 
 // ─── Skills Section ──────────────────────────────────────────────────────
 
-function SkillBar({ name, level, delay = 0, colorClass = 'bg-emerald-500' }: { name: string; level: number; delay?: number; colorClass?: string }) {
+function SkillBar({ name, level, delay = 0, colorClass = 'skill-bar-emerald' }: { name: string; level: number; delay?: number; colorClass?: string }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true })
 
@@ -1106,15 +1271,23 @@ function SkillBar({ name, level, delay = 0, colorClass = 'bg-emerald-500' }: { n
     <div ref={ref} className="space-y-2">
       <div className="flex justify-between items-center">
         <span className="text-sm font-medium text-foreground">{name}</span>
-        <span className="text-xs text-foreground/50">{level}%</span>
+        <span className="text-xs font-mono text-foreground/50">{level}%</span>
       </div>
-      <div className="h-2 rounded-full bg-foreground/5 dark:bg-white/5 overflow-hidden">
+      <div className="h-2.5 rounded-full bg-foreground/5 dark:bg-white/5 overflow-hidden relative">
         <motion.div
           className={`h-full rounded-full ${colorClass}`}
           initial={{ width: 0 }}
           animate={isInView ? { width: `${level}%` } : { width: 0 }}
-          transition={{ delay, duration: 1, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ delay, duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
         />
+        {isInView && (
+          <motion.div
+            className="absolute top-0 h-full w-8 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-full"
+            initial={{ left: '-8px' }}
+            animate={{ left: `${level}%` }}
+            transition={{ delay: delay + 1.2, duration: 0.6 }}
+          />
+        )}
       </div>
     </div>
   )
@@ -1122,13 +1295,13 @@ function SkillBar({ name, level, delay = 0, colorClass = 'bg-emerald-500' }: { n
 
 function SkillsSection() {
   const skillColors = [
-    'bg-emerald-500',
-    'bg-amber-500',
-    'bg-rose-500',
-    'bg-cyan-500',
-    'bg-emerald-500',
-    'bg-amber-500',
-    'bg-rose-500',
+    'skill-bar-emerald',
+    'skill-bar-amber',
+    'skill-bar-rose',
+    'skill-bar-cyan',
+    'skill-bar-emerald',
+    'skill-bar-amber',
+    'skill-bar-rose',
   ]
 
   const softColorMap: Record<string, { icon: string; bg: string; border: string }> = {
@@ -1141,7 +1314,7 @@ function SkillsSection() {
   return (
     <Section id="competences">
       <div className="max-w-5xl mx-auto px-6">
-        <SectionTitle subtitle="Ce que je maîtrise" icon={Brain}>Compétences</SectionTitle>
+        <SectionTitle subtitle="Ce que je maîtrise" icon={Brain} number="04">Compétences</SectionTitle>
 
         <div className="grid md:grid-cols-3 gap-8">
           {/* Technical skills bars */}
@@ -1234,7 +1407,7 @@ function CertificationsSection() {
   return (
     <Section id="certifications" alt>
       <div className="max-w-3xl mx-auto px-6">
-        <SectionTitle subtitle="Mes certifications officielles" icon={BadgeCheck}>Certifications</SectionTitle>
+        <SectionTitle subtitle="Mes certifications officielles" icon={BadgeCheck} number="05">Certifications</SectionTitle>
 
         <div className="space-y-6">
           {CERTIFICATIONS.map((cert, i) => (
@@ -1308,7 +1481,7 @@ function MotivationSection() {
   return (
     <Section id="motivation">
       <div className="max-w-4xl mx-auto px-6">
-        <SectionTitle subtitle="Pourquoi la CPGE ATS ?" icon={Lightbulb}>Motivation</SectionTitle>
+        <SectionTitle subtitle="Pourquoi la CPGE ATS ?" icon={Lightbulb} number="06">Motivation</SectionTitle>
 
         <div className="grid md:grid-cols-3 gap-6">
           {motivations.map((item, i) => {
@@ -1321,7 +1494,19 @@ function MotivationSection() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.2, duration: 0.6 }}
                 whileHover={{ y: -6 }}
-                className={`animated-border p-6 text-center ${colors.glow} transition-all duration-300`}
+                className={`animated-border tilt-card p-6 text-center ${colors.glow} transition-all duration-300`}
+                onMouseMove={(e) => {
+                  const el = e.currentTarget
+                  const rect = el.getBoundingClientRect()
+                  const x = e.clientX - rect.left
+                  const y = e.clientY - rect.top
+                  const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -5
+                  const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 5
+                  el.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)'
+                }}
               >
                 <div className={`w-14 h-14 mx-auto rounded-2xl ${colors.bg} flex items-center justify-center mb-4`}>
                   <item.icon className={`w-7 h-7 ${colors.text}`} />
@@ -1358,7 +1543,7 @@ function ProjectsSection() {
   return (
     <Section id="projets" alt>
       <div className="max-w-4xl mx-auto px-6">
-        <SectionTitle subtitle="Ce que j'ai construit" icon={Lightbulb}>Projets</SectionTitle>
+        <SectionTitle subtitle="Ce que j'ai construit" icon={Lightbulb} number="07">Projets</SectionTitle>
 
         {PROJECTS.map((project, i) => (
           <motion.div
@@ -1424,7 +1609,7 @@ function InterestsSection() {
   return (
     <Section id="interets">
       <div className="max-w-4xl mx-auto px-6">
-        <SectionTitle subtitle="Ce qui me passionne" icon={Heart}>Centres d&apos;intérêt</SectionTitle>
+        <SectionTitle subtitle="Ce qui me passionne" icon={Heart} number="08">Centres d&apos;intérêt</SectionTitle>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
           {INTERESTS.map((interest, i) => {
@@ -1465,6 +1650,10 @@ function CopyEmailButton({ email }: { email: string }) {
   const handleCopy = useCallback(() => {
     navigator.clipboard.writeText(email).then(() => {
       setCopied(true)
+      toast.success('Email copié !', {
+        description: email,
+        duration: 2000,
+      })
       setTimeout(() => setCopied(false), 2000)
     })
   }, [email])
@@ -1472,7 +1661,7 @@ function CopyEmailButton({ email }: { email: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="inline-flex items-center gap-1 text-xs text-foreground/50 hover:text-emerald-500 transition-colors mt-1"
+      className="inline-flex items-center gap-1 text-xs text-foreground/50 hover:text-emerald-500 transition-colors mt-1 min-h-[32px] px-2"
       aria-label="Copier l'adresse email"
     >
       {copied ? (
@@ -1494,7 +1683,7 @@ function ContactSection({ onConfetti }: { onConfetti: () => void }) {
   return (
     <Section id="contact" alt>
       <div className="max-w-3xl mx-auto px-6">
-        <SectionTitle subtitle="Restons en contact" icon={Mail}>Contact</SectionTitle>
+        <SectionTitle subtitle="Restons en contact" icon={Mail} number="09">Contact</SectionTitle>
 
         <div className="grid sm:grid-cols-3 gap-4">
           <motion.a
@@ -1602,18 +1791,34 @@ function Footer() {
           transition={{ duration: 0.8 }}
           className="mb-8"
         >
-          <p className="text-lg md:text-xl italic text-foreground/60 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-lg md:text-xl italic text-foreground/70 leading-relaxed max-w-2xl mx-auto">
             {HAWKING_QUOTE}
           </p>
-          <cite className="text-sm text-foreground/40 mt-3 block not-italic">
+          <cite className="text-sm text-foreground/50 mt-3 block not-italic font-medium">
             {HAWKING_AUTHOR}
           </cite>
         </motion.blockquote>
 
         <div className="h-px w-24 mx-auto bg-gradient-to-r from-emerald-500/50 via-amber-500/50 to-rose-500/50 mb-6" />
 
+        {/* Social links in footer */}
+        <div className="flex items-center justify-center gap-4 mb-6">
+          <a href="mailto:rabillerjulien3@gmail.com" className="p-2 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-emerald-500 transition-colors" aria-label="Email">
+            <Mail className="w-4 h-4" />
+          </a>
+          <a href="https://www.linkedin.com/in/julien-rabiller/" target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-amber-500 transition-colors" aria-label="LinkedIn">
+            <Linkedin className="w-4 h-4" />
+          </a>
+          <a href="tel:0767200553" className="p-2 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-rose-500 transition-colors" aria-label="Téléphone">
+            <Phone className="w-4 h-4" />
+          </a>
+        </div>
+
         <p className="text-xs text-foreground/30">
           © 2025 Julien Rabiller — Candidature CPGE ATS
+        </p>
+        <p className="text-[10px] text-foreground/20 mt-1">
+          Fait avec passion et curiosité ✦
         </p>
       </div>
     </footer>
@@ -1635,7 +1840,17 @@ function SkipToContent() {
 export default function Home() {
   const [activeSection, setActiveSection] = useState('hero')
   const [showConfetti, setShowConfetti] = useState(false)
+  const [rainbowMode, setRainbowMode] = useState(false)
   const confettiTriggered = useRef(false)
+
+  // Konami code easter egg
+  useKonamiCode(useCallback(() => {
+    setRainbowMode((prev) => !prev)
+    toast.success(rainbowMode ? '🌈 Mode arc-en-ciel désactivé !' : '🌈 Mode arc-en-ciel activé !', {
+      description: '↑↑↓↓←→←→BA — Konami Code !',
+      duration: 3000,
+    })
+  }, [rainbowMode]))
 
   // Keyboard navigation
   useEffect(() => {
@@ -1705,7 +1920,7 @@ export default function Home() {
   }, [])
 
   return (
-    <div className="min-h-screen flex flex-col relative">
+    <div className={`min-h-screen flex flex-col relative ${rainbowMode ? 'rainbow-mode' : ''}`}>
       <DotGrid />
       <FloatingOrbs />
       <NoiseOverlay />
@@ -1713,6 +1928,7 @@ export default function Home() {
       <SkipToContent />
       <Navigation activeSection={activeSection} />
       <ScrollToTop />
+      <CustomCursor />
 
       {showConfetti && <Confetti />}
 
