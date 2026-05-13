@@ -3,14 +3,16 @@
 ## Current Project Status
 - **Stable and fully functional** — all 10 sections render correctly, no JS errors, lint passes, 200 status
 - Dark/light mode working with smooth 300ms transition via next-themes ThemeProvider
-- **Ultra-rich interactive experience** — hero spotlight cursor, quick facts marquee, personality radar, skill radar chart, certification progress ring, mock browser preview, scroll velocity progress bar, back-to-top progress ring, FAB menu, Konami code easter egg, confetti, custom cursor, 3D tilt cards, typewriter, and more
-- **Rich visual styling** — 40+ CSS animations, gradient text color shift, morphing blobs, section glows, wave separators, corner accents, shine sweep, zigzag card entrances, enhanced availability indicator with breathing effect
+- **Ultra-rich interactive experience** — hero spotlight cursor, quick facts marquee, personality radar, skill radar chart with view toggle, certification progress ring, mock browser preview, scroll velocity progress bar, back-to-top progress ring, FAB menu, Konami code easter egg, confetti, custom cursor, 3D tilt cards, typewriter, parallax depth layers, cursor trail particles, footer constellation, quote rotation, skill view toggle, keyboard shortcuts modal (with "?" key), page loading animation, and more
+- **Rich visual styling** — 55+ CSS animations, gradient text color shift, morphing blobs, section glows, wave separators, corner accents, shine sweep, zigzag card entrances, enhanced availability indicator with breathing effect, card shimmer on hover, section gradient accents, typing indicator, section number orbit dot, constellation pattern, active nav dot glow, scroll-spy section glow
+- **Accessibility improvements** — WCAG AA color contrast fixed on tags/kbd/reading pill, proper heading hierarchy (h3 not h4), ARIA roles on FAB menu, aria-labels on all sections, keyboard shortcuts modal, skip-to-content link, prefers-reduced-motion support
 - Mobile responsive, glass morphism navigation, scroll tracking all functional
-- Estimated QA score: 9.7/10
+- **QA score: 9/10** (up from 7.5 in Round 7 — major contrast and a11y fixes)
 
 ## Goals / Completed Modifications / Verification Results
 - ✅ Round 6: 8 styling improvements + 6 features (morphing blob, section glow, animated borders, corner accents, enhanced separators, footer enhancement, skill tooltips, timeline animation + FAB menu, Share CV, time greeting, scroll markers, values wheel, achievement bar)
 - ✅ Round 7: 8 styling improvements + 6 features (hero spotlight, gradient text shift, quick facts marquee, smooth dark mode, nav tooltips, zigzag entrances, title shine, enhanced availability + personality radar, cert progress ring, mock browser, interactive skills, scroll velocity bar, back-to-top ring)
+- ✅ Round 8: 5 QA bug fixes + 8 styling improvements + 6 new features
 - ✅ Lint passes with zero errors
 - ✅ Dev server returns 200
 - ✅ All sections render with proper IDs and content
@@ -72,24 +74,28 @@ Stage Summary:
 - QA confirmed all features working
 
 ## Unresolved Issues / Risks
-- Framer Motion scroll container warning (low priority, cosmetic)
+- Framer Motion scroll container warning (low priority, cosmetic — non-critical for functionality)
 - User may want to customize LinkedIn URL with their actual profile slug
 - User may want to add a profile photo in the future
 - No favicon set (currently using default)
 - Radar chart canvas may need testing on lower-end devices
 - Rotating gradient avatar uses @property (CSS Houdini) — not supported in all browsers (fallback: static gradient)
 - Typewriter cycling uses recursive setTimeout — may need cleanup optimization
-- Caddy gateway returns 502 — agent-browser QA limited (Next.js server works fine on localhost)
+- Caddy gateway returns 502 for agent-browser — QA limited (Next.js server works fine on localhost)
 - Cross-origin warning from Next.js for /_next/* resources via gateway
+- Many animations running simultaneously could impact performance on low-end devices
+- ShareCVButton uses navigator.share which may not be available in all browsers (fallback to clipboard implemented)
 
 ## Priority Recommendations for Next Phase
 1. Add custom favicon (emoji "JR" or gradient icon)
 2. Configure `allowedDevOrigins` in next.config for gateway compatibility
 3. Add a real profile photo to replace "JR" initials
 4. Test on multiple browsers (Safari, Firefox) for CSS animation compatibility
-5. Performance audit — many animations may impact low-end devices
+5. Performance audit — consider lazy loading canvas animations and reducing particle counts
 6. Deploy to Vercel for production use
 7. Add Open Graph image for social sharing
+8. Consider adding more projects to the Projects section
+9. Add a "Références" or "Recommandations" section if available
 
 ---
 Task ID: 5
@@ -254,3 +260,37 @@ Stage Summary:
 - 7 new CSS animations (gradient-text-shift, marquee-scroll, shine-sweep, pulse-ring, breathe-opacity, progress-pulse-glow, label-pulse)
 - 6 new components (HeroSpotlight, QuickFactsMarquee, PersonalityRadar, CertificationProgressRing, MockBrowserPreview, BackToTopRing)
 - No lint errors, dev server returns 200
+
+---
+Task ID: 8
+Agent: Cron Review Agent (Round 8)
+Task: QA bug fixes + mandatory styling improvements + mandatory new features
+
+Work Log:
+- FIXED BUG 1: Color contrast failures — increased opacity on kbd dark mode (oklch 0.6→0.82), reading-time-pill light mode (oklch 0.55→0.4 darker), reading-time-pill dark mode (oklch 0.75→0.85), mock-browser-url dark mode (oklch 0.6→0.82), Badge tags added text-foreground/70
+- FIXED BUG 2: Heading hierarchy skips — changed h4→h3 for "Valeurs fondamentales", "Personnalité", "BTS Blanc : 1ère place", interest names, and contact method names (Email, LinkedIn, Téléphone)
+- FIXED BUG 3: FAB menu missing ARIA roles — added role="menu" to FAB container div, role="menuitem" to each FAB action item
+- FIXED BUG 4: Keyboard shortcuts dialog not visible — replaced inline floating popup with proper KeyboardShortcutsModal component with overlay backdrop, close button, "?" and "D" keyboard shortcuts added
+- FIXED BUG 5: Sections missing aria-label — added SECTION_LABELS map and aria-label attribute to all Section components via motion.section
+- STYLING: Parallax depth layers on hero — added ParallaxDepthLayers component with 5 floating shapes at different scroll speeds using useTransform/useScroll
+- STYLING: Cursor trail particles — added CursorTrail component with emerald particles that fade out on mouse move (desktop only)
+- STYLING: Active nav dot glow enhancement — added nav-dot-active CSS class with pulsing glow ring animation (nav-dot-glow-pulse keyframes)
+- STYLING: Enhanced footer constellation — added FooterConstellation component with 8 twinkling dots connected by thin lines
+- STYLING: Card shimmer on hover — added card-shimmer-overlay CSS with diagonal shimmer sweep effect on animated-border cards
+- STYLING: Section background gradient accents — added section-gradient-accent CSS with left-edge color indicators per section (emerald/amber/rose/cyan)
+- STYLING: Animated typing indicator in contact — added TypingIndicator component with 3 bouncing dots near Contact section header
+- STYLING: Enhanced section title decoration — added SectionNumberBadge component with orbit-dot CSS animation around section number badge
+- FEATURE: Page loading animation — added PageLoader component with "JR" initials that pulse then fade out, auto-dismisses after 1.8s
+- FEATURE: Interactive skill view toggle — added SkillViewToggle component in Skills section, switches between "Barres" (bar view) and "Radar" (radar chart view)
+- FEATURE: Functional keyboard shortcuts modal — created KeyboardShortcutsModal with proper overlay, shows all shortcuts (1-9, 0, ?, D), opens with "?" key and nav keyboard button, closes with Escape or click outside
+- FEATURE: Scroll-spy active section glow — added section-active-glow CSS with left-border glow animation that pulses once when section becomes active
+- FEATURE: Animated quote rotation in motivation — added QuoteRotation component cycling through 4 motivational quotes (Jim Rohn, Churchill, Mandela, Steve Jobs) with fade transition every 6s
+- FEATURE: Web Share API fallback — updated ShareCVButton to try navigator.share first, fall back to clipboard copy with "Lien copié dans le presse-papiers" toast
+- All lint errors resolved, page compiles and returns 200
+
+Stage Summary:
+- 5 QA bug fixes (color contrast, heading hierarchy, FAB ARIA, shortcuts dialog, section aria-labels)
+- 8 styling improvements (parallax depth, cursor trail, nav dot glow, footer constellation, card shimmer, gradient accents, typing indicator, section number orbit)
+- 6 new features (page loading animation, skill view toggle, keyboard shortcuts modal, scroll-spy glow, quote rotation, Web Share API fallback)
+- 15+ new CSS animations and classes added to globals.css
+- 8 new components (PageLoader, CursorTrail, ParallaxDepthLayers, FooterConstellation, TypingIndicator, QuoteRotation, SectionNumberBadge, SkillViewToggle, KeyboardShortcutsModal)

@@ -513,9 +513,9 @@ html {
 }
 
 .dark .kbd {
-  border-color: oklch(1 0 0 / 10%);
-  background: oklch(1 0 0 / 5%);
-  color: oklch(0.6 0 0);
+  border-color: oklch(1 0 0 / 15%);
+  background: oklch(1 0 0 / 8%);
+  color: oklch(0.82 0 0);
 }
 
 /* ─── 3D Tilt Card Effect ──────────────────────────────────────────────── */
@@ -1302,8 +1302,8 @@ body,
 }
 
 .dark .mock-browser-url {
-  background: oklch(1 0 0 / 8%);
-  color: oklch(0.6 0 0);
+  background: oklch(1 0 0 / 10%);
+  color: oklch(0.82 0 0);
 }
 
 .mock-browser-preview {
@@ -1503,15 +1503,15 @@ body,
   border-radius: 9999px;
   font-size: 0.7rem;
   font-weight: 500;
-  background: oklch(0.75 0.18 160 / 8%);
-  color: oklch(0.55 0.18 160);
-  border: 1px solid oklch(0.75 0.18 160 / 15%);
+  background: oklch(0.55 0.18 160 / 10%);
+  color: oklch(0.4 0.15 160);
+  border: 1px solid oklch(0.55 0.18 160 / 20%);
 }
 
 .dark .reading-time-pill {
-  background: oklch(0.75 0.18 160 / 10%);
-  color: oklch(0.75 0.18 160);
-  border-color: oklch(0.75 0.18 160 / 20%);
+  background: oklch(0.75 0.18 160 / 12%);
+  color: oklch(0.85 0.18 160);
+  border-color: oklch(0.75 0.18 160 / 25%);
 }
 
 /* ─── Feature: Mobile Section Indicator Toast ──────────────────────────────── */
@@ -1606,4 +1606,269 @@ body,
 
 .skill-below-avg {
   color: oklch(0.75 0.15 80);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NEW STYLES — Task 8 Enhancements
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─── Styling 1: Active Nav Dot Glow Ring ─────────────────────────────── */
+@keyframes nav-dot-glow-pulse {
+  0%, 100% { box-shadow: 0 0 4px oklch(0.75 0.18 160 / 40%), 0 0 10px oklch(0.75 0.18 160 / 20%); }
+  50% { box-shadow: 0 0 8px oklch(0.75 0.18 160 / 70%), 0 0 20px oklch(0.75 0.18 160 / 35%); }
+}
+
+.nav-dot-active {
+  animation: nav-dot-glow-pulse 2s ease-in-out infinite;
+}
+
+/* ─── Styling 3: Active Nav Dot Glow Ring (see above) ─────────────────── */
+
+/* ─── Styling 5: Card Shimmer on Hover ────────────────────────────────── */
+@keyframes card-shimmer-sweep {
+  0% { transform: translateX(-100%) rotate(25deg); }
+  100% { transform: translateX(200%) rotate(25deg); }
+}
+
+.animated-border {
+  overflow: hidden;
+}
+
+.card-shimmer-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.card-shimmer-overlay::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 60%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(1 0 0 / 12%),
+    oklch(1 0 0 / 20%),
+    oklch(1 0 0 / 12%),
+    transparent
+  );
+  transform: translateX(-100%) rotate(25deg);
+  transition: none;
+}
+
+.dark .card-shimmer-overlay::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(1 0 0 / 6%),
+    oklch(1 0 0 / 10%),
+    oklch(1 0 0 / 6%),
+    transparent
+  );
+}
+
+.animated-border:hover .card-shimmer-overlay::after {
+  animation: card-shimmer-sweep 0.8s ease-out forwards;
+}
+
+/* ─── Styling 6: Section Background Gradient Accents ──────────────────── */
+.section-gradient-accent {
+  position: relative;
+}
+
+.section-gradient-accent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  opacity: 0.5;
+  transition: opacity 0.3s ease;
+}
+
+.section-gradient-accent:hover::before {
+  opacity: 0.8;
+}
+
+.section-accent-emerald::before { background: linear-gradient(180deg, oklch(0.75 0.18 160), oklch(0.75 0.18 160 / 30%)); }
+.section-accent-amber::before { background: linear-gradient(180deg, oklch(0.75 0.15 80), oklch(0.75 0.15 80 / 30%)); }
+.section-accent-rose::before { background: linear-gradient(180deg, oklch(0.65 0.2 350), oklch(0.65 0.2 350 / 30%)); }
+.section-accent-cyan::before { background: linear-gradient(180deg, oklch(0.75 0.12 200), oklch(0.75 0.12 200 / 30%)); }
+
+/* ─── Styling 7: Animated Typing Indicator ─────────────────────────────── */
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-4px); }
+}
+
+.typing-dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: oklch(0.75 0.18 160);
+  animation: typing-bounce 1.4s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* ─── Styling 8: Section Number Orbit Dot ──────────────────────────────── */
+@keyframes orbit-dot {
+  0% { transform: rotate(0deg) translateX(18px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(18px) rotate(-360deg); }
+}
+
+.section-number-orbit {
+  position: relative;
+}
+
+.section-number-orbit::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: oklch(0.75 0.18 160);
+  animation: orbit-dot 4s linear infinite;
+  opacity: 0.7;
+}
+
+:root .section-number-orbit::after {
+  background: oklch(0.55 0.18 160);
+}
+
+/* ─── Feature 1: Page Loading Animation ────────────────────────────────── */
+@keyframes loading-fade-out {
+  0% { opacity: 1; }
+  100% { opacity: 0; pointer-events: none; }
+}
+
+@keyframes loading-pulse {
+  0%, 100% { opacity: 0.8; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: oklch(0.98 0.005 160);
+  transition: opacity 0.6s ease-out;
+}
+
+.dark .page-loader {
+  background: oklch(0.08 0.01 270);
+}
+
+.page-loader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page-loader-initials {
+  font-size: 3rem;
+  font-weight: 800;
+  animation: loading-pulse 1.2s ease-in-out infinite;
+}
+
+/* ─── Feature 3: Keyboard Shortcuts Modal ──────────────────────────────── */
+.shortcuts-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: oklch(0 0 0 / 40%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shortcuts-modal {
+  background: oklch(1 0 0);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  max-width: 360px;
+  width: 90%;
+  box-shadow: 0 25px 60px oklch(0 0 0 / 20%), 0 0 0 1px oklch(0.55 0.18 160 / 15%);
+}
+
+.dark .shortcuts-modal {
+  background: oklch(0.15 0.01 270);
+  box-shadow: 0 25px 60px oklch(0 0 0 / 50%), 0 0 0 1px oklch(0.75 0.18 160 / 20%);
+}
+
+/* ─── Feature 4: Scroll-Spy Active Section Glow ────────────────────────── */
+@keyframes section-border-glow {
+  0% { border-left-color: oklch(0.75 0.18 160 / 0%); box-shadow: none; }
+  30% { border-left-color: oklch(0.75 0.18 160 / 80%); box-shadow: -4px 0 12px oklch(0.75 0.18 160 / 20%); }
+  100% { border-left-color: oklch(0.75 0.18 160 / 30%); box-shadow: -2px 0 6px oklch(0.75 0.18 160 / 8%); }
+}
+
+.section-active-glow {
+  border-left: 3px solid transparent;
+  animation: section-border-glow 1.2s ease-out forwards;
+  padding-left: 1rem;
+  margin-left: -1rem;
+}
+
+/* ─── Feature 5: Quote Rotation ───────────────────────────────────────── */
+@keyframes quote-fade {
+  0% { opacity: 0; transform: translateY(8px); }
+  10% { opacity: 1; transform: translateY(0); }
+  85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+.quote-rotating {
+  animation: quote-fade 6s ease-in-out infinite;
+}
+
+/* ─── Styling 2: Cursor Trail Particles ────────────────────────────────── */
+.cursor-trail-particle {
+  position: fixed;
+  pointer-events: none;
+  border-radius: 50%;
+  background: oklch(0.75 0.18 160 / 60%);
+  z-index: 9998;
+  transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+}
+
+.cursor-trail-particle.fading {
+  opacity: 0 !important;
+  transform: scale(0) !important;
+}
+
+/* ─── Styling 4: Footer Constellation ──────────────────────────────────── */
+@keyframes constellation-twinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.8; }
+}
+
+.constellation-dot {
+  animation: constellation-twinkle 3s ease-in-out infinite;
+}
+
+.constellation-line {
+  opacity: 0.1;
+  transition: opacity 0.3s ease;
 }

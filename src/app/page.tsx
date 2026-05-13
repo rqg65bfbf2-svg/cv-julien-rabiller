@@ -844,7 +844,7 @@ function FloatingActionButton() {
     <div className="fab-container">
       <AnimatePresence>
         {isOpen && (
-          <motion.div className="flex flex-col gap-2 mb-3 items-center lg:items-start">
+          <motion.div role="menu" className="flex flex-col gap-2 mb-3 items-center lg:items-start">
             {actions.map((action, i) => {
               const colorClass = colorClasses[action.color] || colorClasses.emerald
               const content = (
@@ -857,6 +857,7 @@ function FloatingActionButton() {
               return (
                 <motion.div
                   key={action.label}
+                  role="menuitem"
                   initial={{ opacity: 0, y: 20, scale: 0.8 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 20, scale: 0.8 }}
@@ -1189,18 +1190,47 @@ function SkillRadarChart() {
 
 // ─── Section Wrapper with scroll animation + glow ─────────────────────────
 
-function Section({ id, children, className = '', alt = false }: { id: string; children: React.ReactNode; className?: string; alt?: boolean }) {
+const SECTION_LABELS: Record<string, string> = {
+  hero: 'Accueil',
+  about: 'À propos',
+  parcours: 'Parcours',
+  experience: 'Expérience',
+  competences: 'Compétences',
+  certifications: 'Certifications',
+  motivation: 'Motivation',
+  projets: 'Projets',
+  interets: 'Intérêts',
+  contact: 'Contact',
+}
+
+const SECTION_ACCENTS: Record<string, string> = {
+  hero: '',
+  about: 'section-accent-emerald',
+  parcours: 'section-accent-amber',
+  experience: 'section-accent-rose',
+  competences: 'section-accent-cyan',
+  certifications: 'section-accent-emerald',
+  motivation: 'section-accent-amber',
+  projets: 'section-accent-rose',
+  interets: 'section-accent-cyan',
+  contact: 'section-accent-emerald',
+}
+
+function Section({ id, children, className = '', alt = false, activeSection }: { id: string; children: React.ReactNode; className?: string; alt?: boolean; activeSection?: string }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-80px' })
+  const isActive = activeSection === id
+  const accentClass = SECTION_ACCENTS[id] || ''
 
   return (
     <motion.section
       id={id}
       ref={ref}
+      aria-label={SECTION_LABELS[id] || id}
       initial={{ opacity: 0, y: 40 }}
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`relative py-20 md:py-28 ${alt ? 'section-alt' : ''} ${isInView ? 'section-glow' : ''} ${className}`}
+      className={`relative py-20 md:py-28 ${alt ? 'section-alt' : ''} ${isInView ? 'section-glow' : ''} ${accentClass ? 'section-gradient-accent ' + accentClass : ''} ${isActive ? 'section-active-glow' : ''} ${className}`}
     >
       {children}
     </motion.section>
@@ -1220,7 +1250,7 @@ function SectionTitle({ children, subtitle, icon: Icon, number }: { children: Re
         transition={{ duration: 0.5 }}
       >
         <div className="h-px w-16 bg-gradient-to-r from-transparent to-emerald-500/60" />
-        {number && <span className="section-number">{number}</span>}
+        {number && <SectionNumberBadge number={number} />}
         {Icon && <Icon className="w-5 h-5 text-emerald-500/60" />}
         <div className="h-px w-16 bg-gradient-to-l from-transparent to-amber-500/60" />
       </motion.div>
@@ -1338,6 +1368,66 @@ function useKonamiCode(callback: () => void) {
   }, [callback])
 }
 
+// ─── Keyboard Shortcuts Modal ────────────────────────────────────────────
+
+function KeyboardShortcutsModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  useEffect(() => {
+    if (!isOpen) return
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleEsc)
+    return () => window.removeEventListener('keydown', handleEsc)
+  }, [isOpen, onClose])
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="shortcuts-modal-overlay"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            transition={{ duration: 0.2 }}
+            className="shortcuts-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-foreground">⌨️ Raccourcis clavier</h3>
+              <button onClick={onClose} className="p-1 rounded-lg hover:bg-foreground/10 transition-colors" aria-label="Fermer">
+                <X className="w-4 h-4 text-foreground/50" />
+              </button>
+            </div>
+            <div className="space-y-1.5">
+              {NAV_ITEMS.map((item) => (
+                <div key={item.id} className="flex items-center justify-between text-xs">
+                  <span className="text-foreground/70">{item.label}</span>
+                  <span className="kbd">{item.key}</span>
+                </div>
+              ))}
+              <div className="border-t border-foreground/10 my-2" />
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-foreground/70">Raccourcis</span>
+                <span className="kbd">?</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-foreground/70">Mode sombre</span>
+                <span className="kbd">D</span>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 // ─── Navigation ──────────────────────────────────────────────────────────
 
 function Navigation({ activeSection }: { activeSection: string }) {
@@ -1346,12 +1436,17 @@ function Navigation({ activeSection }: { activeSection: string }) {
   const { theme, setTheme } = useTheme()
   const mounted = useMounted()
 
+  const handleCloseShortcuts = useCallback(() => setShowShortcuts(false), [])
+
   return (
     <>
+      <KeyboardShortcutsModal isOpen={showShortcuts} onClose={handleCloseShortcuts} />
+
       {/* Desktop side dots + theme toggle */}
       <nav className="fixed left-6 top-1/2 -translate-y-1/2 z-50 hidden lg:flex flex-col gap-3 items-center">
         {NAV_ITEMS.map((item) => {
           const ItemIcon = item.icon
+          const isActive = activeSection === item.id
           return (
             <a
               key={item.id}
@@ -1361,8 +1456,8 @@ function Navigation({ activeSection }: { activeSection: string }) {
             >
               <span
                 className={`block rounded-full transition-all duration-300 ${
-                  activeSection === item.id
-                    ? 'w-3.5 h-3.5 bg-emerald-500 glow-emerald'
+                  isActive
+                    ? 'w-3.5 h-3.5 bg-emerald-500 nav-dot-active'
                     : 'w-2.5 h-2.5 bg-foreground/30 group-hover:bg-foreground/60'
                 }`}
               />
@@ -1391,27 +1486,6 @@ function Navigation({ activeSection }: { activeSection: string }) {
         >
           <Keyboard className="w-4 h-4 text-foreground/50" />
         </button>
-        <AnimatePresence>
-          {showShortcuts && (
-            <motion.div
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              className="absolute left-full ml-4 glass p-3 rounded-xl shadow-lg"
-              style={{ top: 'auto', bottom: 0 }}
-            >
-              <p className="text-xs font-semibold text-foreground/70 mb-2">Raccourcis</p>
-              <div className="space-y-1">
-                {NAV_ITEMS.map((item) => (
-                  <div key={item.id} className="flex items-center gap-2 text-xs text-foreground/50">
-                    <span className="kbd">{item.key}</span>
-                    <span>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </nav>
 
       {/* Mobile top bar */}
@@ -1531,6 +1605,9 @@ function HeroSection() {
 
   return (
     <section id="hero" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Parallax depth layers */}
+      <ParallaxDepthLayers />
+
       {/* Hero Spotlight Cursor Effect */}
       <HeroSpotlight />
 
@@ -1778,7 +1855,7 @@ function AchievementBar() {
           <Trophy className="w-6 h-6 text-amber-500 dark:text-amber-400" />
         </div>
         <div>
-          <h4 className="font-bold text-foreground text-sm">BTS Blanc : 1ère place</h4>
+          <h3 className="font-bold text-foreground text-sm">BTS Blanc : 1ère place</h3>
           <p className="text-xs text-foreground/50">Major de la promotion</p>
         </div>
       </div>
@@ -1793,7 +1870,7 @@ function AchievementBar() {
 
 // ─── About Section ───────────────────────────────────────────────────────
 
-function AboutSection() {
+function AboutSection({ activeSection }: { activeSection: string }) {
   const stats = [
     { value: 20, suffix: '', label: 'ans', icon: Calendar, color: 'emerald' },
     { value: 1, suffix: 'ère', label: 'Major BTS Blanc', icon: Award, color: 'amber' },
@@ -1809,7 +1886,7 @@ function AboutSection() {
   }
 
   return (
-    <Section id="about" alt>
+    <Section id="about" alt activeSection={activeSection}>
       <div className="max-w-5xl mx-auto px-6">
         <SectionTitle subtitle="Qui suis-je ?" icon={Star} number="01">À propos</SectionTitle>
 
@@ -1885,7 +1962,7 @@ function AboutSection() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <h4 className="text-sm font-semibold text-foreground/60 text-center mb-4">Valeurs fondamentales</h4>
+              <h3 className="text-sm font-semibold text-foreground/60 text-center mb-4">Valeurs fondamentales</h3>
               <ValuesWheel />
             </motion.div>
 
@@ -1896,7 +1973,7 @@ function AboutSection() {
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.2 }}
             >
-              <h4 className="text-sm font-semibold text-foreground/60 text-center mb-4">Personnalité</h4>
+              <h3 className="text-sm font-semibold text-foreground/60 text-center mb-4">Personnalité</h3>
               <PersonalityRadar />
             </motion.div>
 
@@ -1911,7 +1988,7 @@ function AboutSection() {
 
 // ─── Education Section (with timeline draw animation) ─────────────────────
 
-function EducationSection() {
+function EducationSection({ activeSection }: { activeSection: string }) {
   const timelineRef = useRef<HTMLDivElement>(null)
   const [lineHeight, setLineHeight] = useState(0)
 
@@ -1931,7 +2008,7 @@ function EducationSection() {
   }, [])
 
   return (
-    <Section id="parcours">
+    <Section id="parcours" activeSection={activeSection}>
       <div className="max-w-3xl mx-auto px-6">
         <SectionTitle subtitle="Mon chemin académique" icon={GraduationCap} number="02">Parcours</SectionTitle>
 
@@ -2014,7 +2091,7 @@ function EducationSection() {
 
 // ─── Experience Section ──────────────────────────────────────────────────
 
-function ExperienceSection() {
+function ExperienceSection({ activeSection }: { activeSection: string }) {
   const colorMap: Record<string, string> = {
     emerald: 'hover:glow-emerald',
     amber: 'hover:glow-amber',
@@ -2035,7 +2112,7 @@ function ExperienceSection() {
   }
 
   return (
-    <Section id="experience" alt>
+    <Section id="experience" alt activeSection={activeSection}>
       <div className="max-w-5xl mx-auto px-6">
         <SectionTitle subtitle="Ce qui m'a construit" icon={Briefcase} number="03">Expérience</SectionTitle>
 
@@ -2074,7 +2151,7 @@ function ExperienceSection() {
                   <p className="text-foreground/60 text-sm mt-2 leading-relaxed">{exp.description}</p>
                   <div className="flex flex-wrap gap-2 mt-3">
                     {exp.tags.map((tag) => (
-                      <Badge key={tag} variant="secondary" className="text-xs bg-foreground/5 border-foreground/10 badge-hover-animate">
+                      <Badge key={tag} variant="secondary" className="text-xs bg-foreground/5 border-foreground/10 text-foreground/70 badge-hover-animate">
                         {tag}
                       </Badge>
                     ))}
@@ -2132,7 +2209,8 @@ function SkillBar({ name, level, delay = 0, colorClass = 'skill-bar-emerald', de
   )
 }
 
-function SkillsSection() {
+function SkillsSection({ activeSection }: { activeSection: string }) {
+  const [skillView, setSkillView] = useState<'bars' | 'radar'>('bars')
   const skillColors = [
     'skill-bar-emerald',
     'skill-bar-amber',
@@ -2151,7 +2229,7 @@ function SkillsSection() {
   }
 
   return (
-    <Section id="competences">
+    <Section id="competences" activeSection={activeSection}>
       <div className="max-w-5xl mx-auto px-6">
         <SectionTitle subtitle="Ce que je maîtrise" icon={Brain} number="04">Compétences</SectionTitle>
 
@@ -2161,7 +2239,9 @@ function SkillsSection() {
             <h3 className="text-lg font-semibold mb-6 flex items-center gap-2">
               <Brain className="w-5 h-5 text-emerald-500" />
               Compétences techniques
+              <SkillViewToggle view={skillView} onChange={setSkillView} />
             </h3>
+            {skillView === 'bars' ? (
             <div className="space-y-4">
               {SKILLS.techniques.map((skill, i) => (
                 <SkillBarWithComparison
@@ -2174,6 +2254,11 @@ function SkillsSection() {
                 />
               ))}
             </div>
+            ) : (
+              <div className="flex justify-center py-4">
+                <SkillRadarChart />
+              </div>
+            )}
           </div>
 
           {/* Right column: Radar + Languages + Soft skills */}
@@ -2240,9 +2325,9 @@ function SkillsSection() {
 
 // ─── Certifications Section ──────────────────────────────────────────────
 
-function CertificationsSection() {
+function CertificationsSection({ activeSection }: { activeSection: string }) {
   return (
-    <Section id="certifications" alt>
+    <Section id="certifications" alt activeSection={activeSection}>
       <div className="max-w-3xl mx-auto px-6">
         <SectionTitle subtitle="Mes certifications officielles" icon={BadgeCheck} number="05">Certifications</SectionTitle>
 
@@ -2295,7 +2380,7 @@ function CertificationsSection() {
 
 // ─── Motivation Section ──────────────────────────────────────────────────
 
-function MotivationSection() {
+function MotivationSection({ activeSection }: { activeSection: string }) {
   const motivations = [
     {
       title: 'Dépasser mes limites',
@@ -2324,7 +2409,7 @@ function MotivationSection() {
   }
 
   return (
-    <Section id="motivation">
+    <Section id="motivation" activeSection={activeSection}>
       <div className="max-w-4xl mx-auto px-6">
         <SectionTitle subtitle="Pourquoi la CPGE ATS ?" icon={Lightbulb} number="06">Motivation</SectionTitle>
 
@@ -2377,6 +2462,9 @@ function MotivationSection() {
           </p>
           <p className="text-emerald-500 dark:text-emerald-400 text-sm font-semibold mt-3">— Julien Rabiller</p>
         </motion.div>
+
+        {/* Rotating motivational quotes */}
+        <QuoteRotation />
       </div>
     </Section>
   )
@@ -2384,9 +2472,9 @@ function MotivationSection() {
 
 // ─── Projects Section ────────────────────────────────────────────────────
 
-function ProjectsSection() {
+function ProjectsSection({ activeSection }: { activeSection: string }) {
   return (
-    <Section id="projets" alt>
+    <Section id="projets" alt activeSection={activeSection}>
       <div className="max-w-4xl mx-auto px-6">
         <SectionTitle subtitle="Ce que j'ai construit" icon={Lightbulb} number="07">Projets</SectionTitle>
 
@@ -2488,7 +2576,7 @@ function ParallaxInterestCard({ interest, index, scrollYProgress }: { interest: 
       >
         <interest.icon className={`w-6 h-6 ${colors.text}`} />
       </motion.div>
-      <h4 className="font-semibold text-sm text-foreground">{interest.name}</h4>
+      <h3 className="font-semibold text-sm text-foreground">{interest.name}</h3>
       <p className="text-xs text-foreground/50 mt-1 leading-relaxed">{interest.description}</p>
     </motion.div>
   )
@@ -2496,7 +2584,7 @@ function ParallaxInterestCard({ interest, index, scrollYProgress }: { interest: 
 
 // ─── Interests Section ───────────────────────────────────────────────────
 
-function InterestsSection() {
+function InterestsSection({ activeSection }: { activeSection: string }) {
   const sectionRef = useRef(null)
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -2504,7 +2592,7 @@ function InterestsSection() {
   })
 
   return (
-    <Section id="interets">
+    <Section id="interets" activeSection={activeSection}>
       <div ref={sectionRef} className="max-w-4xl mx-auto px-6">
         <SectionTitle subtitle="Ce qui me passionne" icon={Heart} number="08">Centres d&apos;intérêt</SectionTitle>
 
@@ -2559,14 +2647,34 @@ function ShareCVButton() {
   const [shared, setShared] = useState(false)
 
   const handleShare = useCallback(() => {
-    navigator.clipboard.writeText(window.location.href).then(() => {
-      setShared(true)
-      toast.success('Lien copié !', {
-        description: 'Le lien du CV a été copié dans le presse-papiers.',
-        duration: 2500,
+    // Try Web Share API first, fallback to clipboard
+    if (navigator.share) {
+      navigator.share({
+        title: 'CV Numérique — Julien Rabiller',
+        text: 'Découvrez le CV numérique de Julien Rabiller',
+        url: window.location.href,
+      }).catch(() => {
+        // User cancelled or share failed — fallback to clipboard
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          setShared(true)
+          toast.success('Lien copié dans le presse-papiers', {
+            description: 'Le lien du CV a été copié.',
+            duration: 2500,
+          })
+          setTimeout(() => setShared(false), 2500)
+        })
       })
-      setTimeout(() => setShared(false), 2500)
-    })
+    } else {
+      // Fallback to clipboard
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        setShared(true)
+        toast.success('Lien copié dans le presse-papiers', {
+          description: 'Le lien du CV a été copié dans le presse-papiers.',
+          duration: 2500,
+        })
+        setTimeout(() => setShared(false), 2500)
+      })
+    }
   }, [])
 
   return (
@@ -2589,11 +2697,11 @@ function ShareCVButton() {
   )
 }
 
-function ContactSection({ onConfetti }: { onConfetti: () => void }) {
+function ContactSection({ onConfetti, activeSection }: { onConfetti: () => void; activeSection: string }) {
   return (
-    <Section id="contact" alt>
+    <Section id="contact" alt activeSection={activeSection}>
       <div className="max-w-3xl mx-auto px-6">
-        <SectionTitle subtitle="Restons en contact" icon={Mail} number="09">Contact</SectionTitle>
+        <SectionTitle subtitle="Restons en contact" icon={Mail} number="09">Contact<TypingIndicator /></SectionTitle>
 
         <div className="grid sm:grid-cols-3 gap-4">
           <motion.a
@@ -2609,7 +2717,7 @@ function ContactSection({ onConfetti }: { onConfetti: () => void }) {
             <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-500/15 flex items-center justify-center mb-3 group-hover:bg-emerald-500/25 transition-colors">
               <Mail className="w-5 h-5 text-emerald-500" />
             </div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Email</h4>
+            <h3 className="font-semibold text-sm text-foreground mb-1">Email</h3>
             <p className="text-xs text-foreground/50 break-all">rabillerjulien3@gmail.com</p>
             <div onClick={(e) => e.preventDefault()}>
               <CopyEmailButton email="rabillerjulien3@gmail.com" />
@@ -2630,7 +2738,7 @@ function ContactSection({ onConfetti }: { onConfetti: () => void }) {
             <div className="w-12 h-12 mx-auto rounded-xl bg-amber-500/15 flex items-center justify-center mb-3 group-hover:bg-amber-500/25 transition-colors">
               <Linkedin className="w-5 h-5 text-amber-500" />
             </div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">LinkedIn</h4>
+            <h3 className="font-semibold text-sm text-foreground mb-1">LinkedIn</h3>
             <p className="text-xs text-foreground/50">Julien Rabiller</p>
           </motion.a>
 
@@ -2646,7 +2754,7 @@ function ContactSection({ onConfetti }: { onConfetti: () => void }) {
             <div className="w-12 h-12 mx-auto rounded-xl bg-rose-500/15 flex items-center justify-center mb-3 group-hover:bg-rose-500/25 transition-colors">
               <Phone className="w-5 h-5 text-rose-500" />
             </div>
-            <h4 className="font-semibold text-sm text-foreground mb-1">Téléphone</h4>
+            <h3 className="font-semibold text-sm text-foreground mb-1">Téléphone</h3>
             <p className="text-xs text-foreground/50">07 67 20 05 53</p>
           </motion.a>
         </div>
@@ -2690,6 +2798,8 @@ function ContactSection({ onConfetti }: { onConfetti: () => void }) {
 function Footer() {
   return (
     <footer className="relative mt-auto footer-gradient">
+      {/* Constellation animation */}
+      <FooterConstellation />
       {/* Animated wave SVG at top */}
       <div className="relative h-16 overflow-hidden -mb-1">
         <svg
@@ -2735,6 +2845,229 @@ function Footer() {
   )
 }
 
+// ─── Page Loading Animation ─────────────────────────────────────────────
+
+function PageLoader({ onDone }: { onDone: () => void }) {
+  const [fadeOut, setFadeOut] = useState(false)
+
+  useEffect(() => {
+    const fadeTimer = setTimeout(() => setFadeOut(true), 1200)
+    const doneTimer = setTimeout(onDone, 1800)
+    return () => {
+      clearTimeout(fadeTimer)
+      clearTimeout(doneTimer)
+    }
+  }, [onDone])
+
+  return (
+    <div className={`page-loader ${fadeOut ? 'fade-out' : ''}`}>
+      <span className="page-loader-initials gradient-text">JR</span>
+    </div>
+  )
+}
+
+// ─── Cursor Trail Particles ─────────────────────────────────────────────
+
+function CursorTrail() {
+  const trailRef = useRef<{ id: number; x: number; y: number; opacity: number }[]>([])
+  const [particles, setParticles] = useState<{ id: number; x: number; y: number; opacity: number }[]>([])
+  const counterRef = useRef(0)
+
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover)').matches) return
+
+    let animId = 0
+    const handleMove = (e: MouseEvent) => {
+      counterRef.current += 1
+      const id = counterRef.current
+      trailRef.current.push({ id, x: e.clientX, y: e.clientY, opacity: 1 })
+      if (trailRef.current.length > 12) trailRef.current = trailRef.current.slice(-12)
+      setParticles([...trailRef.current])
+      // Remove after delay
+      setTimeout(() => {
+        trailRef.current = trailRef.current.filter(p => p.id !== id)
+        setParticles([...trailRef.current])
+      }, 400)
+    }
+
+    document.addEventListener('mousemove', handleMove)
+    return () => {
+      document.removeEventListener('mousemove', handleMove)
+      cancelAnimationFrame(animId)
+    }
+  }, [])
+
+  return (
+    <>
+      {particles.map((p) => (
+        <div
+          key={p.id}
+          className="cursor-trail-particle"
+          style={{
+            left: `${p.x - 3}px`,
+            top: `${p.y - 3}px`,
+            width: '6px',
+            height: '6px',
+            opacity: 0.6,
+          }}
+        />
+      ))}
+    </>
+  )
+}
+
+// ─── Parallax Depth Layers ──────────────────────────────────────────────
+
+function ParallaxDepthLayers() {
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end start'],
+  })
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, -60])
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, -120])
+  const y3 = useTransform(scrollYProgress, [0, 1], [0, -30])
+
+  return (
+    <div ref={ref} className="absolute inset-0 overflow-hidden pointer-events-none">
+      <motion.div style={{ y: y1 }} className="absolute top-[20%] left-[10%] w-16 h-16 rounded-full bg-emerald-500/5 blur-sm" />
+      <motion.div style={{ y: y2 }} className="absolute top-[40%] right-[15%] w-20 h-20 rounded-full bg-amber-500/5 blur-sm" />
+      <motion.div style={{ y: y3 }} className="absolute top-[60%] left-[60%] w-12 h-12 rounded-full bg-rose-500/5 blur-sm" />
+      <motion.div style={{ y: y1 }} className="absolute top-[75%] left-[30%] w-10 h-10 rounded-full bg-cyan-500/5 blur-sm" />
+      <motion.div style={{ y: y2 }} className="absolute top-[15%] right-[30%] w-8 h-8 rounded-full bg-emerald-500/8 blur-sm" />
+    </div>
+  )
+}
+
+// ─── Footer Constellation ───────────────────────────────────────────────
+
+function FooterConstellation() {
+  const dots = useMemo(() => Array.from({ length: 8 }, (_, i) => ({
+    id: i,
+    x: 15 + (i % 4) * 25 + ((i * 7) % 10),
+    y: 20 + Math.floor(i / 4) * 40 + ((i * 3) % 15),
+    delay: i * 0.4,
+  })), [])
+
+  const lines = useMemo(() => [
+    { x1: dots[0].x, y1: dots[0].y, x2: dots[1].x, y2: dots[1].y },
+    { x1: dots[1].x, y1: dots[1].y, x2: dots[2].x, y2: dots[2].y },
+    { x1: dots[2].x, y1: dots[2].y, x2: dots[3].x, y2: dots[3].y },
+    { x1: dots[4].x, y1: dots[4].y, x2: dots[5].x, y2: dots[5].y },
+    { x1: dots[5].x, y1: dots[5].y, x2: dots[6].x, y2: dots[6].y },
+    { x1: dots[6].x, y1: dots[6].y, x2: dots[7].x, y2: dots[7].y },
+    { x1: dots[1].x, y1: dots[1].y, x2: dots[5].x, y2: dots[5].y },
+    { x1: dots[3].x, y1: dots[3].y, x2: dots[7].x, y2: dots[7].y },
+  ], [dots])
+
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      <svg className="w-full h-full" viewBox="0 0 100 80" preserveAspectRatio="none">
+        {lines.map((line, i) => (
+          <line
+            key={i}
+            x1={`${line.x1}%`}
+            y1={`${line.y1}%`}
+            x2={`${line.x2}%`}
+            y2={`${line.y2}%`}
+            stroke="currentColor"
+            strokeWidth="0.15"
+            className="constellation-line text-emerald-500/20"
+          />
+        ))}
+        {dots.map((dot) => (
+          <circle
+            key={dot.id}
+            cx={`${dot.x}%`}
+            cy={`${dot.y}%`}
+            r="0.8"
+            fill="oklch(0.75 0.18 160 / 40%)"
+            className="constellation-dot"
+            style={{ animationDelay: `${dot.delay}s` }}
+          />
+        ))}
+      </svg>
+    </div>
+  )
+}
+
+// ─── Animated Typing Indicator ──────────────────────────────────────────
+
+function TypingIndicator() {
+  return (
+    <span className="inline-flex items-center gap-1 ml-2" aria-hidden="true">
+      <span className="typing-dot" />
+      <span className="typing-dot" />
+      <span className="typing-dot" />
+    </span>
+  )
+}
+
+// ─── Rotating Motivational Quotes ────────────────────────────────────────
+
+const MOTIVATIONAL_QUOTES = [
+  { text: '"La discipline est le pont entre les objectifs et les accomplissements."', author: '— Jim Rohn' },
+  { text: '"Le succès n\'est pas final, l\'échec n\'est pas fatal. C\'est le courage de continuer qui compte."', author: '— Winston Churchill' },
+  { text: '"L\'éducation est l\'arme la plus puissante pour changer le monde."', author: '— Nelson Mandela' },
+  { text: '"La seule façon de faire du bon travail est d\'aimer ce que vous faites."', author: '— Steve Jobs' },
+]
+
+function QuoteRotation() {
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % MOTIVATIONAL_QUOTES.length)
+    }, 6000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const quote = MOTIVATIONAL_QUOTES[index]
+
+  return (
+    <motion.div
+      key={index}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.5 }}
+      className="text-center max-w-lg mx-auto mt-6"
+    >
+      <p className="text-sm italic text-foreground/60 leading-relaxed">{quote.text}</p>
+      <p className="text-xs text-emerald-500/70 mt-2 font-medium">{quote.author}</p>
+    </motion.div>
+  )
+}
+
+// ─── Section Number with Orbit Dot ───────────────────────────────────────
+
+function SectionNumberBadge({ number }: { number: string }) {
+  return (
+    <span className="section-number section-number-orbit">{number}</span>
+  )
+}
+
+// ─── Skill View Toggle ──────────────────────────────────────────────────
+
+function SkillViewToggle({ view, onChange }: { view: 'bars' | 'radar'; onChange: (v: 'bars' | 'radar') => void }) {
+  return (
+    <div className="flex items-center gap-1 bg-foreground/5 rounded-lg p-1">
+      <button
+        onClick={() => onChange('bars')}
+        className={`px-3 py-1 rounded-md text-xs font-medium transition-all duration-200 ${view === 'bars' ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'text-foreground/50 hover:text-foreground/70'}`}
+      >
+        Barres
+      </button>
+      <button
+        onClick={() => onChange('radar')}
+        className={`px-3 py-1 rounded-md text-xs font-medium transition-all duration-200 ${view === 'radar' ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400' : 'text-foreground/50 hover:text-foreground/70'}`}
+      >
+        Radar
+      </button>
+    </div>
+  )
+}
+
 // ─── Skip to Content ─────────────────────────────────────────────────────
 
 function SkipToContent() {
@@ -2751,7 +3084,10 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState('hero')
   const [showConfetti, setShowConfetti] = useState(false)
   const [rainbowMode, setRainbowMode] = useState(false)
+  const [loading, setLoading] = useState(true)
   const confettiTriggered = useRef(false)
+  const { setTheme, theme } = useTheme()
+  const [showGlobalShortcuts, setShowGlobalShortcuts] = useState(false)
 
   useKonamiCode(useCallback(() => {
     setRainbowMode((prev) => !prev)
@@ -2784,6 +3120,16 @@ export default function Home() {
         e.preventDefault()
         const el = document.getElementById(targetId)
         if (el) el.scrollIntoView({ behavior: 'smooth' })
+      }
+
+      // "?" key opens shortcuts, "D" toggles dark mode
+      if (e.key === '?') {
+        setShowGlobalShortcuts((prev) => !prev)
+      }
+      if (e.key === 'd' || e.key === 'D') {
+        if (!e.ctrlKey && !e.metaKey) {
+          setTheme(theme === 'dark' ? 'light' : 'dark')
+        }
       }
     }
 
@@ -2828,6 +3174,8 @@ export default function Home() {
 
   return (
     <div className={`min-h-screen flex flex-col relative ${rainbowMode ? 'rainbow-mode' : ''} main-wrapper`}>
+      {loading && <PageLoader onDone={() => setLoading(false)} />}
+      <KeyboardShortcutsModal isOpen={showGlobalShortcuts} onClose={() => setShowGlobalShortcuts(false)} />
       <DotGrid />
       <FloatingOrbs />
       <NoiseOverlay />
@@ -2837,6 +3185,7 @@ export default function Home() {
       <MobileSectionIndicator activeSection={activeSection} />
       <BackToTopRing />
       <CustomCursor />
+      <CursorTrail />
       <FloatingActionButton />
 
       {showConfetti && <Confetti />}
@@ -2845,23 +3194,23 @@ export default function Home() {
         <HeroSection />
         <QuickFactsMarquee />
         <SectionSeparator variant={0} />
-        <AboutSection />
+        <AboutSection activeSection={activeSection} />
         <SectionSeparator variant={1} />
-        <EducationSection />
+        <EducationSection activeSection={activeSection} />
         <SectionSeparator variant={2} />
-        <ExperienceSection />
+        <ExperienceSection activeSection={activeSection} />
         <SectionSeparator variant={3} />
-        <SkillsSection />
+        <SkillsSection activeSection={activeSection} />
         <SectionSeparator variant={4} />
-        <CertificationsSection />
+        <CertificationsSection activeSection={activeSection} />
         <SectionSeparator variant={0} />
-        <MotivationSection />
+        <MotivationSection activeSection={activeSection} />
         <SectionSeparator variant={1} />
-        <ProjectsSection />
+        <ProjectsSection activeSection={activeSection} />
         <SectionSeparator variant={2} />
-        <InterestsSection />
+        <InterestsSection activeSection={activeSection} />
         <SectionSeparator variant={3} />
-        <ContactSection onConfetti={triggerConfetti} />
+        <ContactSection onConfetti={triggerConfetti} activeSection={activeSection} />
       </main>
 
       <Footer />
