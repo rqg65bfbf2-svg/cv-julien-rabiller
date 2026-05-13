@@ -12,7 +12,7 @@ import {
   Plus, Compass, Shield, Home as HomeIcon, User, Briefcase as BriefcaseIcon,
   GraduationCap as GradIcon, Cpu, Award as AwardIcon,
   Lightbulb as BulbIcon, Code, Gamepad2, Mail as MailIcon,
-  ChevronUp
+  ChevronUp, Clock
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -92,6 +92,7 @@ const EXPERIENCES = [
     tags: ['Négociation', 'Relation Client', 'Digital'],
     icon: Briefcase,
     color: 'emerald',
+    achievement: 'Major du BTS Blanc — 1ère place',
   },
   {
     title: 'Contrat Étudiant',
@@ -100,6 +101,7 @@ const EXPERIENCES = [
     tags: ['Polyvalence', 'Adaptabilité', 'Rigueur'],
     icon: Target,
     color: 'amber',
+    achievement: 'Première expérience pro durable',
   },
   {
     title: 'Emplois Saisonniers',
@@ -108,6 +110,7 @@ const EXPERIENCES = [
     tags: ['Adaptabilité', 'Multi-domaines', 'Autonomie'],
     icon: Rocket,
     color: 'rose',
+    achievement: 'Multi-domaines : commerce, service, logistique',
   },
   {
     title: 'Coach Handball U16',
@@ -116,6 +119,7 @@ const EXPERIENCES = [
     tags: ['Leadership', 'Pédagogie', 'Esprit d\'équipe'],
     icon: Dumbbell,
     color: 'cyan',
+    achievement: 'Transmission & leadership bénévole',
   },
 ]
 
@@ -180,11 +184,11 @@ const PROJECTS = [
 ]
 
 const INTERESTS = [
-  { name: 'Sport', description: 'Pratique depuis 2 ans', icon: Dumbbell, color: 'emerald' },
-  { name: 'Lecture', description: 'Newsletters, philosophie, sciences, histoire', icon: BookOpen, color: 'amber' },
-  { name: 'Cinéma', description: 'Passion du 7ème art', icon: Film, color: 'rose' },
-  { name: 'Automobile', description: 'Passion mécanique & design', icon: Car, color: 'cyan' },
-  { name: 'LEGO', description: 'Créativité sans limites', icon: Blocks, color: 'amber' },
+  { name: 'Sport', description: 'Pratique depuis 2 ans', backText: 'Handball, musculation — discipline & dépassement de soi', icon: Dumbbell, color: 'emerald' },
+  { name: 'Lecture', description: 'Newsletters, philosophie, sciences, histoire', backText: 'Curiosité intellectuelle — élargir ses horizons chaque jour', icon: BookOpen, color: 'amber' },
+  { name: 'Cinéma', description: 'Passion du 7ème art', backText: 'Analyse narrative & esthétique visuelle', icon: Film, color: 'rose' },
+  { name: 'Automobile', description: 'Passion mécanique & design', backText: 'Intérêt pour l\'innovation & le design industriel', icon: Car, color: 'cyan' },
+  { name: 'LEGO', description: 'Créativité sans limites', backText: 'Création, patience & résolution de problèmes', icon: Blocks, color: 'amber' },
 ]
 
 const HAWKING_QUOTE = '"Le plus grand ennemi de la connaissance n\'est pas l\'ignorance, c\'est l\'illusion de la connaissance."'
@@ -359,11 +363,11 @@ function SkillBarWithComparison({ name, level, delay = 0, colorClass = 'skill-ba
 
 function FloatingOrbs() {
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-emerald-500/20 dark:bg-emerald-500/10 blur-[120px] animate-float" />
-      <div className="absolute top-2/3 right-0 w-80 h-80 rounded-full bg-amber-500/15 dark:bg-amber-500/10 blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
-      <div className="absolute bottom-1/4 left-1/3 w-72 h-72 rounded-full bg-rose-500/12 dark:bg-rose-500/8 blur-[100px] animate-float" style={{ animationDelay: '4s' }} />
-      <div className="absolute top-0 right-1/4 w-64 h-64 rounded-full bg-cyan-500/12 dark:bg-cyan-500/8 blur-[80px] animate-float" style={{ animationDelay: '3s' }} />
+    <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 floating-orbs">
+      <div className="orb absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-emerald-500/20 dark:bg-emerald-500/10 blur-[120px] animate-float" />
+      <div className="orb absolute top-2/3 right-0 w-80 h-80 rounded-full bg-amber-500/15 dark:bg-amber-500/10 blur-[100px] animate-float" style={{ animationDelay: '2s' }} />
+      <div className="orb absolute bottom-1/4 left-1/3 w-72 h-72 rounded-full bg-rose-500/12 dark:bg-rose-500/8 blur-[100px] animate-float" style={{ animationDelay: '4s' }} />
+      <div className="orb absolute top-0 right-1/4 w-64 h-64 rounded-full bg-cyan-500/12 dark:bg-cyan-500/8 blur-[80px] animate-float" style={{ animationDelay: '3s' }} />
     </div>
   )
 }
@@ -892,7 +896,7 @@ function FloatingActionButton() {
 
       <motion.button
         onClick={() => setIsOpen(!isOpen)}
-        className="p-3.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/30 hover:glow-emerald transition-all duration-300 backdrop-blur-sm shadow-lg"
+        className="ripple-btn p-3.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/30 hover:glow-emerald transition-all duration-300 backdrop-blur-sm shadow-lg"
         animate={{ rotate: isOpen ? 45 : 0 }}
         transition={{ duration: 0.2 }}
         aria-label={isOpen ? 'Fermer le menu' : 'Ouvrir le menu d\'actions'}
@@ -1188,6 +1192,35 @@ function SkillRadarChart() {
   )
 }
 
+// ─── Section Progress Line (scroll-driven per-section) ──────────────────
+
+function SectionProgressLine({ sectionId }: { sectionId: string }) {
+  const [progress, setProgress] = useState(0)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const el = document.getElementById(sectionId)
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const windowHeight = window.innerHeight
+      const sectionHeight = rect.height
+      // Calculate how much of the section has been scrolled through
+      const visibleTop = Math.max(0, windowHeight - rect.top)
+      const scrolled = Math.min(1, Math.max(0, visibleTop / (sectionHeight + windowHeight * 0.5)))
+      setProgress(scrolled * 100)
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [sectionId])
+
+  return (
+    <div className="section-progress-line">
+      <div className="section-progress-fill" style={{ height: `${progress}%` }} />
+    </div>
+  )
+}
+
 // ─── Section Wrapper with scroll animation + glow ─────────────────────────
 
 const SECTION_LABELS: Record<string, string> = {
@@ -1232,6 +1265,10 @@ function Section({ id, children, className = '', alt = false, activeSection }: {
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className={`relative py-20 md:py-28 ${alt ? 'section-alt' : ''} ${isInView ? 'section-glow' : ''} ${accentClass ? 'section-gradient-accent ' + accentClass : ''} ${isActive ? 'section-active-glow' : ''} ${className}`}
     >
+      {/* Section entry line animation */}
+      <div className={`section-enter-line ${isInView ? 'section-entered' : ''}`} />
+      {/* Per-section scroll progress indicator */}
+      <SectionProgressLine sectionId={id} />
       {children}
     </motion.section>
   )
@@ -1473,7 +1510,7 @@ function Navigation({ activeSection }: { activeSection: string }) {
         {mounted && (
           <button
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            className="mt-4 p-2 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors"
+            className="ripple-btn mt-4 p-2 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors"
             aria-label="Changer le thème"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-foreground/70" />}
@@ -1481,7 +1518,7 @@ function Navigation({ activeSection }: { activeSection: string }) {
         )}
         <button
           onClick={() => setShowShortcuts(!showShortcuts)}
-          className="mt-2 p-2 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors"
+          className="ripple-btn mt-2 p-2 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors"
           aria-label="Raccourcis clavier"
         >
           <Keyboard className="w-4 h-4 text-foreground/50" />
@@ -1496,7 +1533,7 @@ function Navigation({ activeSection }: { activeSection: string }) {
             {mounted && (
               <button
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                className="p-1.5 rounded-lg hover:bg-foreground/10 transition-colors"
+                className="ripple-btn p-1.5 rounded-lg hover:bg-foreground/10 transition-colors"
                 aria-label="Changer le thème"
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-foreground/60" />}
@@ -1504,7 +1541,7 @@ function Navigation({ activeSection }: { activeSection: string }) {
             )}
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-1 text-foreground/60 hover:text-foreground transition-colors"
+              className="ripple-btn p-1 text-foreground/60 hover:text-foreground transition-colors"
               aria-label="Menu"
               aria-expanded={mobileOpen}
             >
@@ -1605,6 +1642,9 @@ function HeroSection() {
 
   return (
     <section id="hero" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Animated Gradient Mesh Background */}
+      <div className="hero-mesh-bg" />
+
       {/* Parallax depth layers */}
       <ParallaxDepthLayers />
 
@@ -1722,14 +1762,18 @@ function HeroSection() {
           <span className="availability-text text-xs text-foreground/50">Disponible pour la rentrée 2025</span>
         </motion.div>
 
-        {/* Reading time pill */}
+        {/* Reading time badge */}
         <motion.div
           className="flex justify-center mb-4"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2.2 }}
         >
-          <span className="reading-time-pill">⏱ ~2 min de lecture</span>
+          <span className="reading-time-badge">
+            <BookOpen className="w-3 h-3" />
+            Lecture ~3 min
+            <Clock className="w-3 h-3 opacity-50" />
+          </span>
         </motion.div>
 
         {/* Scroll indicator */}
@@ -2125,7 +2169,7 @@ function ExperienceSection({ activeSection }: { activeSection: string }) {
               viewport={{ once: true }}
               transition={{ delay: i * 0.15, duration: 0.5 }}
               whileHover={{ y: -4 }}
-              className={`animated-border tilt-card p-6 transition-all duration-300 ${colorMap[exp.color] || ''} ${borderColorMap[exp.color] || ''}`}
+              className={`experience-card-wrapper animated-border glass-hover tilt-card p-6 transition-all duration-300 ${colorMap[exp.color] || ''} ${borderColorMap[exp.color] || ''}`}
               onMouseMove={(e) => {
                 const el = e.currentTarget
                 const rect = el.getBoundingClientRect()
@@ -2139,6 +2183,13 @@ function ExperienceSection({ activeSection }: { activeSection: string }) {
                 e.currentTarget.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg)'
               }}
             >
+              {/* Experience Tooltip */}
+              <div className={`experience-tooltip experience-tooltip-border-${exp.color}`}>
+                <div className="experience-tooltip-period">{exp.period}</div>
+                <div className="font-semibold">{exp.title}</div>
+                <div className="experience-tooltip-achievement">{exp.achievement}</div>
+              </div>
+
               <div className="flex items-start gap-4">
                 <div className={`p-3 rounded-xl ${iconColorMap[exp.color] || ''}`}>
                   <exp.icon className="w-5 h-5" />
@@ -2454,13 +2505,15 @@ function MotivationSection({ activeSection }: { activeSection: string }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.6, duration: 0.6 }}
-          className="mt-10 animated-border p-8 text-center"
+          className="mt-10 animated-border glass-hover p-8 text-center"
         >
-          <p className="text-lg text-foreground/70 leading-relaxed italic max-w-2xl mx-auto">
-            &ldquo;Je ne cherche pas la voie facile — je cherche la voie qui me transformera.
-            La CPGE ATS est ce tremplin qui fera de mon ambition une réalité.&rdquo;
-          </p>
-          <p className="text-emerald-500 dark:text-emerald-400 text-sm font-semibold mt-3">— Julien Rabiller</p>
+          <blockquote className="quote-styled">
+            <p className="text-lg text-foreground/70 leading-relaxed italic">
+              Je ne cherche pas la voie facile — je cherche la voie qui me transformera.
+              La CPGE ATS est ce tremplin qui fera de mon ambition une réalité.
+            </p>
+            <footer className="text-emerald-500 dark:text-emerald-400 text-sm font-semibold mt-3">— Julien Rabiller</footer>
+          </blockquote>
         </motion.div>
 
         {/* Rotating motivational quotes */}
@@ -2546,7 +2599,7 @@ function ProjectsSection({ activeSection }: { activeSection: string }) {
 
 // ─── Interests Section ───────────────────────────────────────────────────
 
-// ─── Parallax Interest Card ──────────────────────────────────────────────────
+// ─── Parallax Interest Card (with 3D flip) ──────────────────────────────────────
 
 function ParallaxInterestCard({ interest, index, scrollYProgress }: { interest: typeof INTERESTS[0]; index: number; scrollYProgress: ReturnType<typeof useScroll>['scrollYProgress'] }) {
   const colorMap: Record<string, { bg: string; text: string; glow: string }> = {
@@ -2566,18 +2619,30 @@ function ParallaxInterestCard({ interest, index, scrollYProgress }: { interest: 
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.1, duration: 0.4 }}
-      whileHover={{ scale: 1.08, y: -4 }}
-      className={`animated-border p-5 text-center cursor-default transition-all duration-300 ${colors.glow}`}
+      className="interest-flip-card"
     >
-      <motion.div
-        className={`w-12 h-12 mx-auto rounded-xl ${colors.bg} flex items-center justify-center mb-3`}
-        whileHover={{ rotate: [0, -10, 10, -5, 0] }}
-        transition={{ duration: 0.5 }}
-      >
-        <interest.icon className={`w-6 h-6 ${colors.text}`} />
-      </motion.div>
-      <h3 className="font-semibold text-sm text-foreground">{interest.name}</h3>
-      <p className="text-xs text-foreground/50 mt-1 leading-relaxed">{interest.description}</p>
+      <div className="interest-flip-inner">
+        {/* Front face */}
+        <div className={`interest-flip-front animated-border p-5 text-center cursor-default transition-all duration-300 ${colors.glow}`}>
+          <motion.div
+            className={`w-12 h-12 mx-auto rounded-xl ${colors.bg} flex items-center justify-center mb-3`}
+            whileHover={{ rotate: [0, -10, 10, -5, 0] }}
+            transition={{ duration: 0.5 }}
+          >
+            <interest.icon className={`w-6 h-6 ${colors.text}`} />
+          </motion.div>
+          <h3 className="font-semibold text-sm text-foreground">{interest.name}</h3>
+          <p className="text-xs text-foreground/50 mt-1 leading-relaxed">{interest.description}</p>
+        </div>
+        {/* Back face */}
+        <div className={`interest-flip-back animated-border p-5 text-center ${colors.glow}`}>
+          <div className={`w-10 h-10 mx-auto rounded-xl ${colors.bg} flex items-center justify-center mb-2`}>
+            <interest.icon className={`w-5 h-5 ${colors.text}`} />
+          </div>
+          <h3 className="font-semibold text-xs text-foreground mb-1">{interest.name}</h3>
+          <p className="text-[11px] text-foreground/60 leading-relaxed">{interest.backText}</p>
+        </div>
+      </div>
     </motion.div>
   )
 }
@@ -2680,7 +2745,7 @@ function ShareCVButton() {
   return (
     <button
       onClick={handleShare}
-      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 hover:glow-amber transition-all duration-300 font-medium text-sm"
+      className="ripple-btn inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 hover:glow-amber transition-all duration-300 font-medium text-sm"
     >
       {shared ? (
         <>
@@ -2781,7 +2846,7 @@ function ContactSection({ onConfetti, activeSection }: { onConfetti: () => void;
         >
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 hover:glow-emerald transition-all duration-300 font-medium text-sm"
+            className="ripple-btn inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 hover:glow-emerald transition-all duration-300 font-medium text-sm"
           >
             <Download className="w-4 h-4" />
             Télécharger en PDF
