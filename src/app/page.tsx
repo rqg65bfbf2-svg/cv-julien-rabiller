@@ -8,7 +8,8 @@ import {
   MessageSquare, Users, Target, GraduationCap, Briefcase,
   BadgeCheck, Lightbulb, Rocket, Heart, Sparkles,
   Menu, X, MapPin, Calendar, ArrowUp, Copy, Check, Sun, Moon,
-  Download, Keyboard, Zap, Eye, Globe, Coffee
+  Download, Keyboard, Zap, Eye, Globe, Coffee, Share2, Trophy,
+  Plus, Compass, Shield
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
@@ -17,7 +18,6 @@ import { toast } from 'sonner'
 
 // ─── Data ────────────────────────────────────────────────────────────────
 
-// Hook to check if component is mounted (client-side) without setState in effect
 function useMounted() {
   return useSyncExternalStore(
     () => () => {},
@@ -26,7 +26,6 @@ function useMounted() {
   )
 }
 
-// Hook to detect prefers-reduced-motion
 function usePrefersReducedMotion() {
   return useSyncExternalStore(
     (callback) => {
@@ -186,6 +185,24 @@ const TYPEWRITER_PHRASES = [
   'La rigueur est un choix',
 ]
 
+// ─── Time-based Greeting ────────────────────────────────────────────────
+
+function useTimeGreeting() {
+  return useSyncExternalStore(
+    (callback) => {
+      const interval = setInterval(callback, 60000)
+      return () => clearInterval(interval)
+    },
+    () => {
+      const hour = new Date().getHours()
+      if (hour >= 5 && hour < 12) return 'Bonjour'
+      if (hour >= 12 && hour < 18) return 'Bon après-midi'
+      return 'Bonsoir'
+    },
+    () => 'Bonjour'
+  )
+}
+
 // ─── Animated Background Orbs ────────────────────────────────────────────
 
 function FloatingOrbs() {
@@ -211,27 +228,80 @@ function DotGrid() {
   return <div className="fixed inset-0 dot-grid pointer-events-none z-0" />
 }
 
-// ─── Reading Progress Bar ────────────────────────────────────────────────
+// ─── Morphing Blob (Hero) ────────────────────────────────────────────────
+
+function MorphBlob() {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+      <div
+        className="morph-blob w-[400px] h-[400px] md:w-[600px] md:h-[600px] opacity-15 dark:opacity-10"
+        style={{
+          background: 'linear-gradient(135deg, oklch(0.75 0.18 160 / 40%), oklch(0.75 0.15 80 / 30%))',
+          filter: 'blur(60px)',
+        }}
+      />
+      <div
+        className="morph-blob absolute w-[300px] h-[300px] md:w-[450px] md:h-[450px] opacity-10 dark:opacity-8"
+        style={{
+          background: 'linear-gradient(225deg, oklch(0.75 0.15 80 / 35%), oklch(0.65 0.2 350 / 25%))',
+          filter: 'blur(50px)',
+          animationDelay: '-4s',
+        }}
+      />
+    </div>
+  )
+}
+
+// ─── Reading Progress Bar with Section Markers ───────────────────────────
 
 function ReadingProgressBar() {
   const [progress, setProgress] = useState(0)
+  const [passedSections, setPassedSections] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight
       const scrollPosition = window.scrollY
       setProgress(totalHeight > 0 ? (scrollPosition / totalHeight) * 100 : 0)
+
+      // Check which sections have been passed
+      const passed = new Set<string>()
+      NAV_ITEMS.forEach((item) => {
+        const el = document.getElementById(item.id)
+        if (el) {
+          const rect = el.getBoundingClientRect()
+          if (rect.top < window.innerHeight * 0.5) {
+            passed.add(item.id)
+          }
+        }
+      })
+      setPassedSections(passed)
     }
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[60] h-0.5">
-      <div
-        className="reading-progress h-full"
-        style={{ width: `${progress}%` }}
-      />
+    <div className="fixed top-0 left-0 right-0 z-[60] h-1.5">
+      <div className="relative h-full bg-foreground/5 dark:bg-white/5">
+        <div
+          className="reading-progress h-full"
+          style={{ width: `${progress}%` }}
+        />
+        {/* Section markers */}
+        {NAV_ITEMS.map((item, i) => {
+          const position = ((i + 1) / NAV_ITEMS.length) * 100
+          const isPassed = passedSections.has(item.id)
+          return (
+            <div
+              key={item.id}
+              className={`progress-marker ${isPassed ? 'passed' : ''}`}
+              style={{ left: `${position}%` }}
+              title={item.label}
+            />
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -264,6 +334,103 @@ function ScrollToTop() {
         </motion.button>
       )}
     </AnimatePresence>
+  )
+}
+
+// ─── Floating Action Menu (FAB) ──────────────────────────────────────────
+
+function FloatingActionButton() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  const actions = [
+    { icon: Mail, label: 'Email', href: 'mailto:rabillerjulien3@gmail.com', color: 'emerald' },
+    { icon: Linkedin, label: 'LinkedIn', href: 'https://www.linkedin.com/in/julien-rabiller/', color: 'amber', external: true },
+    { icon: Phone, label: 'Téléphone', href: 'tel:0767200553', color: 'rose' },
+    {
+      icon: Download,
+      label: 'PDF',
+      onClick: () => window.print(),
+      color: 'cyan',
+    },
+    {
+      icon: Share2,
+      label: 'Partager',
+      onClick: () => {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          toast.success('Lien copié !', { description: 'Le lien du CV a été copié dans le presse-papiers.', duration: 2000 })
+        })
+      },
+      color: 'emerald',
+    },
+  ]
+
+  const colorClasses: Record<string, string> = {
+    emerald: 'bg-emerald-500/20 text-emerald-500 hover:bg-emerald-500/30 hover:glow-emerald border-emerald-500/30',
+    amber: 'bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 hover:glow-amber border-amber-500/30',
+    rose: 'bg-rose-500/20 text-rose-500 hover:bg-rose-500/30 hover:glow-rose border-rose-500/30',
+    cyan: 'bg-cyan-500/20 text-cyan-500 hover:bg-cyan-500/30 hover:glow-cyan border-cyan-500/30',
+  }
+
+  return (
+    <div className="fab-container">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div className="flex flex-col gap-2 mb-3 items-center lg:items-start">
+            {actions.map((action, i) => {
+              const colorClass = colorClasses[action.color] || colorClasses.emerald
+              const content = (
+                <>
+                  <action.icon className="w-4 h-4" />
+                  <span className="text-[10px] font-medium">{action.label}</span>
+                </>
+              )
+
+              return (
+                <motion.div
+                  key={action.label}
+                  initial={{ opacity: 0, y: 20, scale: 0.8 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 20, scale: 0.8 }}
+                  transition={{ delay: i * 0.05, duration: 0.2 }}
+                  className="fab-menu-item"
+                >
+                  {action.href ? (
+                    <a
+                      href={action.href}
+                      target={action.external ? '_blank' : undefined}
+                      rel={action.external ? 'noopener noreferrer' : undefined}
+                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border backdrop-blur-sm transition-all duration-200 ${colorClass}`}
+                      aria-label={action.label}
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <button
+                      onClick={action.onClick}
+                      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border backdrop-blur-sm transition-all duration-200 ${colorClass}`}
+                      aria-label={action.label}
+                    >
+                      {content}
+                    </button>
+                  )}
+                </motion.div>
+              )
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <motion.button
+        onClick={() => setIsOpen(!isOpen)}
+        className="p-3.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/30 hover:glow-emerald transition-all duration-300 backdrop-blur-sm shadow-lg"
+        animate={{ rotate: isOpen ? 45 : 0 }}
+        transition={{ duration: 0.2 }}
+        aria-label={isOpen ? 'Fermer le menu' : 'Ouvrir le menu d\'actions'}
+        aria-expanded={isOpen}
+      >
+        <Plus className="w-5 h-5" />
+      </motion.button>
+    </div>
   )
 }
 
@@ -380,16 +547,33 @@ function Confetti() {
   )
 }
 
-// ─── Wave Divider ─────────────────────────────────────────────────────────
+// ─── Enhanced Section Separator ───────────────────────────────────────────
 
-function WaveDivider({ flip = false }: { flip?: boolean }) {
+function SectionSeparator({ variant = 0 }: { variant?: number }) {
+  const paths = [
+    // Variant 0: Double wave
+    <path key="bg" d="M0,40 C150,70 350,10 500,40 C650,70 850,10 1000,40 L1000,80 L0,80 Z" className="fill-background/50 dark:fill-background/30" />,
+    <path key="fg" d="M0,50 C150,20 350,80 500,50 C650,20 850,80 1000,50 L1000,80 L0,80 Z" className="fill-background/30 dark:fill-background/15" />,
+    // Variant 1: Curved peak
+    <path key="bg" d="M0,60 Q250,0 500,60 Q750,0 1000,60 L1000,80 L0,80 Z" className="fill-background/50 dark:fill-background/30" />,
+    <path key="fg" d="M0,65 Q250,20 500,65 Q750,20 1000,65 L1000,80 L0,80 Z" className="fill-background/30 dark:fill-background/15" />,
+    // Variant 2: Gentle slope
+    <path key="bg" d="M0,70 C300,20 700,20 1000,70 L1000,80 L0,80 Z" className="fill-background/50 dark:fill-background/30" />,
+    <path key="fg" d="M0,75 C300,40 700,40 1000,75 L1000,80 L0,80 Z" className="fill-background/30 dark:fill-background/15" />,
+    // Variant 3: Asymmetric wave
+    <path key="bg" d="M0,30 C200,60 400,60 600,30 C800,0 900,40 1000,30 L1000,80 L0,80 Z" className="fill-background/50 dark:fill-background/30" />,
+    <path key="fg" d="M0,40 C200,50 400,50 600,40 C800,20 900,50 1000,40 L1000,80 L0,80 Z" className="fill-background/30 dark:fill-background/15" />,
+    // Variant 4: Smooth undulation
+    <path key="bg" d="M0,50 C100,30 200,70 300,50 C400,30 500,70 600,50 C700,30 800,70 900,50 L1000,50 L1000,80 L0,80 Z" className="fill-background/50 dark:fill-background/30" />,
+    <path key="fg" d="M0,55 C100,40 200,65 300,55 C400,40 500,65 600,55 C700,40 800,65 900,55 L1000,55 L1000,80 L0,80 Z" className="fill-background/30 dark:fill-background/15" />,
+  ]
+
+  const currentPaths = paths.slice(variant % 5 * 2, variant % 5 * 2 + 2)
+
   return (
-    <div className={`wave-divider ${flip ? 'rotate-180' : ''}`}>
-      <svg viewBox="0 0 1200 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M0,30 C200,60 400,0 600,30 C800,60 1000,0 1200,30 L1200,60 L0,60 Z"
-          className="fill-background/50 dark:fill-background/30"
-        />
+    <div className="section-separator">
+      <svg viewBox="0 0 1000 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        {currentPaths}
       </svg>
     </div>
   )
@@ -436,10 +620,8 @@ function SkillRadarChart() {
     const n = skills.length
     const angleStep = (2 * Math.PI) / n
 
-    // Clear
     ctx.clearRect(0, 0, size, size)
 
-    // Draw grid rings
     for (let ring = 1; ring <= 4; ring++) {
       const r = (maxR * ring) / 4
       ctx.beginPath()
@@ -456,7 +638,6 @@ function SkillRadarChart() {
       ctx.stroke()
     }
 
-    // Draw axis lines
     for (let i = 0; i < n; i++) {
       const angle = i * angleStep - Math.PI / 2
       ctx.beginPath()
@@ -467,7 +648,6 @@ function SkillRadarChart() {
       ctx.stroke()
     }
 
-    // Draw data polygon
     const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
     const progress = easeOut(animProgress)
 
@@ -483,7 +663,6 @@ function SkillRadarChart() {
     }
     ctx.closePath()
 
-    // Fill with gradient
     const gradient = ctx.createLinearGradient(0, 0, size, size)
     gradient.addColorStop(0, 'rgba(16, 185, 129, 0.15)')
     gradient.addColorStop(0.5, 'rgba(245, 158, 11, 0.15)')
@@ -491,7 +670,6 @@ function SkillRadarChart() {
     ctx.fillStyle = gradient
     ctx.fill()
 
-    // Stroke
     const strokeGrad = ctx.createLinearGradient(0, 0, size, size)
     strokeGrad.addColorStop(0, 'rgba(16, 185, 129, 0.8)')
     strokeGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.8)')
@@ -500,13 +678,11 @@ function SkillRadarChart() {
     ctx.lineWidth = 2
     ctx.stroke()
 
-    // Draw data points
     for (let i = 0; i < n; i++) {
       const angle = i * angleStep - Math.PI / 2
       const r = (maxR * skills[i].level * progress) / 100
       const x = cx + r * Math.cos(angle)
       const y = cy + r * Math.sin(angle)
-
       ctx.beginPath()
       ctx.arc(x, y, 4, 0, 2 * Math.PI)
       ctx.fillStyle = 'oklch(0.75 0.18 160)'
@@ -516,7 +692,6 @@ function SkillRadarChart() {
       ctx.stroke()
     }
 
-    // Draw labels
     ctx.font = '11px system-ui, -apple-system, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -526,8 +701,6 @@ function SkillRadarChart() {
       const labelR = maxR + 28
       const x = cx + labelR * Math.cos(angle)
       const y = cy + labelR * Math.sin(angle)
-
-      // Short names for radar
       const shortNames = ['IA', 'BDD', 'OCI', 'No-Code', 'Office', 'Négo.', 'Éloquence']
       ctx.fillStyle = 'oklch(0.6 0.02 270)'
       ctx.fillText(shortNames[i] || skills[i].name, x, y)
@@ -545,7 +718,7 @@ function SkillRadarChart() {
   )
 }
 
-// ─── Section Wrapper with scroll animation ───────────────────────────────
+// ─── Section Wrapper with scroll animation + glow ─────────────────────────
 
 function Section({ id, children, className = '', alt = false }: { id: string; children: React.ReactNode; className?: string; alt?: boolean }) {
   const ref = useRef(null)
@@ -558,7 +731,7 @@ function Section({ id, children, className = '', alt = false }: { id: string; ch
       initial={{ opacity: 0, y: 40 }}
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className={`relative py-20 md:py-28 ${alt ? 'section-alt' : ''} ${className}`}
+      className={`relative py-20 md:py-28 ${alt ? 'section-alt' : ''} ${isInView ? 'section-glow' : ''} ${className}`}
     >
       {children}
     </motion.section>
@@ -621,7 +794,6 @@ function CustomCursor() {
   const [hovering, setHovering] = useState(false)
 
   useEffect(() => {
-    // Only enable on devices with hover capability
     if (!window.matchMedia('(hover: hover)').matches) return
 
     const handleMove = (e: MouseEvent) => {
@@ -697,33 +869,6 @@ function useKonamiCode(callback: () => void) {
   }, [callback])
 }
 
-// ─── 3D Tilt Hook ──────────────────────────────────────────────────────────
-
-function useTilt() {
-  const ref = useRef<HTMLDivElement>(null)
-
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const el = ref.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    const centerX = rect.width / 2
-    const centerY = rect.height / 2
-    const rotateX = ((y - centerY) / centerY) * -5
-    const rotateY = ((x - centerX) / centerX) * 5
-    el.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`
-  }, [])
-
-  const handleMouseLeave = useCallback(() => {
-    const el = ref.current
-    if (!el) return
-    el.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
-  }, [])
-
-  return { ref, handleMouseMove, handleMouseLeave }
-}
-
 // ─── Navigation ──────────────────────────────────────────────────────────
 
 function Navigation({ activeSection }: { activeSection: string }) {
@@ -755,7 +900,6 @@ function Navigation({ activeSection }: { activeSection: string }) {
             />
           </a>
         ))}
-        {/* Theme toggle */}
         {mounted && (
           <button
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -765,7 +909,6 @@ function Navigation({ activeSection }: { activeSection: string }) {
             {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-foreground/70" />}
           </button>
         )}
-        {/* Keyboard shortcuts toggle */}
         <button
           onClick={() => setShowShortcuts(!showShortcuts)}
           className="mt-2 p-2 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors"
@@ -820,7 +963,6 @@ function Navigation({ activeSection }: { activeSection: string }) {
             </button>
           </div>
         </div>
-        {/* Backdrop overlay for outside click */}
         <AnimatePresence>
           {mobileOpen && (
             <>
@@ -874,7 +1016,8 @@ function HeroSection() {
   const y = useTransform(scrollYProgress, [0, 1], [0, 200])
   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0])
 
-  // Cycling typewriter — single state, ref-driven scheduling
+  const greeting = useTimeGreeting()
+
   const [displayText, setDisplayText] = useState('')
   const twState = useRef({ phraseIndex: 0, isDeleting: false, text: '' })
 
@@ -913,6 +1056,9 @@ function HeroSection() {
 
   return (
     <section id="hero" ref={ref} className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      {/* Morphing blob */}
+      <MorphBlob />
+
       {/* Orbiting rings */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
         <div className="absolute w-[500px] h-[500px] md:w-[700px] md:h-[700px] rounded-full border border-emerald-500/10 animate-orbit">
@@ -930,6 +1076,16 @@ function HeroSection() {
       <HeroParticles />
 
       <motion.div style={{ y, opacity }} className="relative z-10 text-center px-6">
+        {/* Time-based greeting */}
+        <motion.p
+          className="text-sm md:text-base text-emerald-500/80 dark:text-emerald-400/80 font-medium mb-4 tracking-wide"
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05, duration: 0.5 }}
+        >
+          {greeting} 👋
+        </motion.p>
+
         {/* Avatar with rotating border */}
         <motion.div
           className="mx-auto mb-8 w-28 h-28 rotating-border flex items-center justify-center"
@@ -1029,6 +1185,104 @@ function HeroSection() {
   )
 }
 
+// ─── Values Wheel ────────────────────────────────────────────────────────
+
+function ValuesWheel() {
+  const values = [
+    { name: 'Ambition', icon: Rocket, color: 'emerald' },
+    { name: 'Curiosité', icon: Compass, color: 'amber' },
+    { name: 'Rigueur', icon: Shield, color: 'rose' },
+    { name: 'Empathie', icon: Heart, color: 'cyan' },
+  ]
+
+  const colorMap: Record<string, string> = {
+    emerald: 'text-emerald-500 dark:text-emerald-400 bg-emerald-500/15',
+    amber: 'text-amber-500 dark:text-amber-400 bg-amber-500/15',
+    rose: 'text-rose-500 dark:text-rose-400 bg-rose-500/15',
+    cyan: 'text-cyan-500 dark:text-cyan-400 bg-cyan-500/15',
+  }
+
+  const radius = 70
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative w-[200px] h-[200px]">
+        {/* Rotating ring */}
+        <div className="absolute inset-4 rounded-full border border-dashed border-emerald-500/20 dark:border-emerald-500/15 values-wheel-spin" />
+
+        {/* Center label */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full bg-emerald-500/10 dark:bg-emerald-500/5 flex items-center justify-center">
+            <Sparkles className="w-6 h-6 text-emerald-500" />
+          </div>
+        </div>
+
+        {/* Values positioned in circle */}
+        {values.map((value, i) => {
+          const angle = (i * 360) / values.length - 90
+          const rad = (angle * Math.PI) / 180
+          const x = 100 + radius * Math.cos(rad)
+          const y = 100 + radius * Math.sin(rad)
+
+          return (
+            <motion.div
+              key={value.name}
+              className="absolute flex flex-col items-center gap-1"
+              style={{
+                left: `${x}px`,
+                top: `${y}px`,
+                transform: 'translate(-50%, -50%)',
+              }}
+              initial={{ opacity: 0, scale: 0 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: i * 0.15, duration: 0.4, type: 'spring' }}
+            >
+              <div className={`w-10 h-10 rounded-xl ${colorMap[value.color]} flex items-center justify-center`}>
+                <value.icon className="w-5 h-5" />
+              </div>
+              <span className="text-[10px] font-semibold text-foreground/70 whitespace-nowrap">{value.name}</span>
+            </motion.div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+// ─── Achievement Bar ─────────────────────────────────────────────────────
+
+function AchievementBar() {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { once: true })
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6 }}
+      className="animated-border corner-accent p-5 mt-8"
+    >
+      <div className="flex items-center gap-3 mb-3">
+        <div className="trophy-animate">
+          <Trophy className="w-6 h-6 text-amber-500 dark:text-amber-400" />
+        </div>
+        <div>
+          <h4 className="font-bold text-foreground text-sm">BTS Blanc : 1ère place</h4>
+          <p className="text-xs text-foreground/50">Major de la promotion</p>
+        </div>
+      </div>
+      <div className="h-3 rounded-full bg-foreground/5 dark:bg-white/5 overflow-hidden">
+        {isInView && (
+          <div className="h-full rounded-full achievement-bar-fill bg-gradient-to-r from-amber-500 via-emerald-500 to-cyan-500" />
+        )}
+      </div>
+    </motion.div>
+  )
+}
+
 // ─── About Section ───────────────────────────────────────────────────────
 
 function AboutSection() {
@@ -1075,44 +1329,60 @@ function AboutSection() {
             </p>
           </motion.div>
 
-          {/* Stats with animated counters */}
-          <div className="grid grid-cols-2 gap-4">
-            {stats.map((stat, i) => {
-              const colors = colorClasses[stat.color] || colorClasses.emerald
-              return (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20, scale: 0.9 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.1, duration: 0.5 }}
-                  whileHover={{ scale: 1.05 }}
-                  className={`animated-border tilt-card p-6 text-center cursor-default transition-all duration-300 ${colors.hoverGlow}`}
-                  onMouseMove={(e) => {
-                    const el = e.currentTarget
-                    const rect = el.getBoundingClientRect()
-                    const x = e.clientX - rect.left
-                    const y = e.clientY - rect.top
-                    const centerX = rect.width / 2
-                    const centerY = rect.height / 2
-                    const rotateX = ((y - centerY) / centerY) * -4
-                    const rotateY = ((x - centerX) / centerX) * 4
-                    el.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
-                  }}
-                >
-                  <div className={`w-10 h-10 mx-auto mb-3 rounded-xl ${colors.bg} flex items-center justify-center`}>
-                    <stat.icon className={`w-5 h-5 ${colors.icon}`} />
-                  </div>
-                  <div className="text-2xl font-bold gradient-text">
-                    <AnimatedCounter value={stat.value} suffix={stat.suffix} />
-                  </div>
-                  <div className="text-sm text-foreground/60 mt-1">{stat.label}</div>
-                </motion.div>
-              )
-            })}
+          {/* Stats with animated counters + values wheel + achievement */}
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 gap-4">
+              {stats.map((stat, i) => {
+                const colors = colorClasses[stat.color] || colorClasses.emerald
+                return (
+                  <motion.div
+                    key={stat.label}
+                    initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.1, duration: 0.5 }}
+                    whileHover={{ scale: 1.05 }}
+                    className={`animated-border corner-accent tilt-card p-6 text-center cursor-default transition-all duration-300 ${colors.hoverGlow}`}
+                    onMouseMove={(e) => {
+                      const el = e.currentTarget
+                      const rect = el.getBoundingClientRect()
+                      const x = e.clientX - rect.left
+                      const y = e.clientY - rect.top
+                      const centerX = rect.width / 2
+                      const centerY = rect.height / 2
+                      const rotateX = ((y - centerY) / centerY) * -4
+                      const rotateY = ((x - centerX) / centerX) * 4
+                      el.style.transform = `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)'
+                    }}
+                  >
+                    <div className={`w-10 h-10 mx-auto mb-3 rounded-xl ${colors.bg} flex items-center justify-center`}>
+                      <stat.icon className={`w-5 h-5 ${colors.icon}`} />
+                    </div>
+                    <div className="text-2xl font-bold gradient-text">
+                      <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                    </div>
+                    <div className="text-sm text-foreground/60 mt-1">{stat.label}</div>
+                  </motion.div>
+                )
+              })}
+            </div>
+
+            {/* Values Wheel */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <h4 className="text-sm font-semibold text-foreground/60 text-center mb-4">Valeurs fondamentales</h4>
+              <ValuesWheel />
+            </motion.div>
+
+            {/* Achievement Bar */}
+            <AchievementBar />
           </div>
         </div>
       </div>
@@ -1120,17 +1390,44 @@ function AboutSection() {
   )
 }
 
-// ─── Education Section ───────────────────────────────────────────────────
+// ─── Education Section (with timeline draw animation) ─────────────────────
 
 function EducationSection() {
+  const timelineRef = useRef<HTMLDivElement>(null)
+  const [lineHeight, setLineHeight] = useState(0)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!timelineRef.current) return
+      const rect = timelineRef.current.getBoundingClientRect()
+      const windowHeight = window.innerHeight
+      const totalHeight = rect.height
+      const visibleTop = Math.max(0, windowHeight - rect.top)
+      const progress = Math.min(1, Math.max(0, visibleTop / totalHeight))
+      setLineHeight(progress * 100)
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
   return (
     <Section id="parcours">
       <div className="max-w-3xl mx-auto px-6">
         <SectionTitle subtitle="Mon chemin académique" icon={GraduationCap} number="02">Parcours</SectionTitle>
 
-        <div className="relative">
-          {/* Timeline line */}
-          <div className="absolute left-8 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-500/50 via-emerald-500/50 via-50% to-amber-500/50" />
+        <div ref={timelineRef} className="relative">
+          {/* Timeline background line */}
+          <div className="absolute left-[19px] top-0 bottom-0 w-0.5 bg-foreground/5 dark:bg-white/5" />
+          {/* Animated timeline line */}
+          <div
+            className="absolute left-[19px] top-0 w-0.5"
+            style={{
+              height: `${lineHeight}%`,
+              background: 'linear-gradient(to bottom, oklch(0.75 0.12 200 / 60%), oklch(0.75 0.18 160 / 60%) 50%, oklch(0.75 0.15 80 / 60%))',
+              transition: 'height 0.1s linear',
+            }}
+          />
 
           {EDUCATION.map((item, i) => (
             <motion.div
@@ -1142,7 +1439,7 @@ function EducationSection() {
               className="relative pl-20 pb-12 last:pb-0"
             >
               {/* Timeline dot */}
-              <div className={`absolute left-5 top-1 w-6 h-6 rounded-full flex items-center justify-center ${
+              <div className={`absolute left-5 top-1 w-6 h-6 rounded-full flex items-center justify-center z-10 ${
                 item.upcoming
                   ? 'bg-cyan-500/20 border-2 border-dashed border-cyan-400 animate-pulse'
                   : item.highlight
@@ -1261,14 +1558,14 @@ function ExperienceSection() {
   )
 }
 
-// ─── Skills Section ──────────────────────────────────────────────────────
+// ─── Skills Section (with tooltips) ──────────────────────────────────────
 
 function SkillBar({ name, level, delay = 0, colorClass = 'skill-bar-emerald' }: { name: string; level: number; delay?: number; colorClass?: string }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true })
 
   return (
-    <div ref={ref} className="space-y-2">
+    <div ref={ref} className="skill-bar-wrapper relative space-y-2">
       <div className="flex justify-between items-center">
         <span className="text-sm font-medium text-foreground">{name}</span>
         <span className="text-xs font-mono text-foreground/50">{level}%</span>
@@ -1288,6 +1585,10 @@ function SkillBar({ name, level, delay = 0, colorClass = 'skill-bar-emerald' }: 
             transition={{ delay: delay + 1.2, duration: 0.6 }}
           />
         )}
+      </div>
+      {/* Tooltip on hover */}
+      <div className="skill-tooltip">
+        {name} — {level}%
       </div>
     </div>
   )
@@ -1338,7 +1639,6 @@ function SkillsSection() {
 
           {/* Right column: Radar + Languages + Soft skills */}
           <div className="space-y-6">
-            {/* Radar chart */}
             <div className="animated-border p-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                 <Target className="w-5 h-5 text-cyan-500" />
@@ -1347,7 +1647,6 @@ function SkillsSection() {
               <SkillRadarChart />
             </div>
 
-            {/* Languages */}
             <div className="animated-border p-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                 <MessageSquare className="w-5 h-5 text-amber-500" />
@@ -1366,7 +1665,6 @@ function SkillsSection() {
               </div>
             </div>
 
-            {/* Soft skills */}
             <div className="animated-border p-6">
               <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                 <Heart className="w-5 h-5 text-rose-500" />
@@ -1494,7 +1792,7 @@ function MotivationSection() {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.2, duration: 0.6 }}
                 whileHover={{ y: -6 }}
-                className={`animated-border tilt-card p-6 text-center ${colors.glow} transition-all duration-300`}
+                className={`animated-border corner-accent tilt-card p-6 text-center ${colors.glow} transition-all duration-300`}
                 onMouseMove={(e) => {
                   const el = e.currentTarget
                   const rect = el.getBoundingClientRect()
@@ -1679,6 +1977,40 @@ function CopyEmailButton({ email }: { email: string }) {
   )
 }
 
+function ShareCVButton() {
+  const [shared, setShared] = useState(false)
+
+  const handleShare = useCallback(() => {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+      setShared(true)
+      toast.success('Lien copié !', {
+        description: 'Le lien du CV a été copié dans le presse-papiers.',
+        duration: 2500,
+      })
+      setTimeout(() => setShared(false), 2500)
+    })
+  }, [])
+
+  return (
+    <button
+      onClick={handleShare}
+      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25 hover:glow-amber transition-all duration-300 font-medium text-sm"
+    >
+      {shared ? (
+        <>
+          <Check className="w-4 h-4" />
+          Lien copié !
+        </>
+      ) : (
+        <>
+          <Share2 className="w-4 h-4" />
+          Partager ce CV
+        </>
+      )}
+    </button>
+  )
+}
+
 function ContactSection({ onConfetti }: { onConfetti: () => void }) {
   return (
     <Section id="contact" alt>
@@ -1753,24 +2085,22 @@ function ContactSection({ onConfetti }: { onConfetti: () => void }) {
           <span className="text-sm">Les Achards, Vendée (85)</span>
         </motion.div>
 
-        {/* Download CV button */}
+        {/* Action buttons */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.5 }}
-          className="text-center mt-8"
+          className="text-center mt-8 flex flex-wrap items-center justify-center gap-3"
         >
           <button
-            onClick={() => {
-              // Trigger print dialog as PDF download
-              window.print()
-            }}
+            onClick={() => window.print()}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25 hover:glow-emerald transition-all duration-300 font-medium text-sm"
           >
             <Download className="w-4 h-4" />
             Télécharger en PDF
           </button>
+          <ShareCVButton />
         </motion.div>
       </div>
     </Section>
@@ -1781,7 +2111,22 @@ function ContactSection({ onConfetti }: { onConfetti: () => void }) {
 
 function Footer() {
   return (
-    <footer className="relative mt-auto border-t border-foreground/5 dark:border-white/5">
+    <footer className="relative mt-auto footer-gradient">
+      {/* Animated wave SVG at top */}
+      <div className="relative h-16 overflow-hidden -mb-1">
+        <svg
+          className="footer-wave absolute bottom-0 w-[200%] h-full"
+          viewBox="0 0 2400 60"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M0,30 C200,50 400,10 600,30 C800,50 1000,10 1200,30 C1400,50 1600,10 1800,30 C2000,50 2200,10 2400,30 L2400,60 L0,60 Z"
+            className="fill-background dark:fill-background"
+          />
+        </svg>
+      </div>
+
       <div className="max-w-5xl mx-auto px-6 py-12 text-center">
         {/* Hawking Quote */}
         <motion.blockquote
@@ -1843,7 +2188,6 @@ export default function Home() {
   const [rainbowMode, setRainbowMode] = useState(false)
   const confettiTriggered = useRef(false)
 
-  // Konami code easter egg
   useKonamiCode(useCallback(() => {
     setRainbowMode((prev) => !prev)
     toast.success(rainbowMode ? '🌈 Mode arc-en-ciel désactivé !' : '🌈 Mode arc-en-ciel activé !', {
@@ -1855,7 +2199,6 @@ export default function Home() {
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger if user is typing in an input
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
 
       const keyMap: Record<string, string> = {
@@ -1891,7 +2234,6 @@ export default function Home() {
           if (entry.isIntersecting) {
             setActiveSection(entry.target.id)
 
-            // Trigger confetti when reaching contact section
             if (entry.target.id === 'contact' && !confettiTriggered.current) {
               confettiTriggered.current = true
               setShowConfetti(true)
@@ -1929,28 +2271,29 @@ export default function Home() {
       <Navigation activeSection={activeSection} />
       <ScrollToTop />
       <CustomCursor />
+      <FloatingActionButton />
 
       {showConfetti && <Confetti />}
 
       <main className="relative z-10 flex-1" id="main-content">
         <HeroSection />
-        <WaveDivider />
+        <SectionSeparator variant={0} />
         <AboutSection />
-        <WaveDivider flip />
+        <SectionSeparator variant={1} />
         <EducationSection />
-        <WaveDivider />
+        <SectionSeparator variant={2} />
         <ExperienceSection />
-        <WaveDivider flip />
+        <SectionSeparator variant={3} />
         <SkillsSection />
-        <WaveDivider />
+        <SectionSeparator variant={4} />
         <CertificationsSection />
-        <WaveDivider flip />
+        <SectionSeparator variant={0} />
         <MotivationSection />
-        <WaveDivider />
+        <SectionSeparator variant={1} />
         <ProjectsSection />
-        <WaveDivider flip />
+        <SectionSeparator variant={2} />
         <InterestsSection />
-        <WaveDivider />
+        <SectionSeparator variant={3} />
         <ContactSection onConfetti={triggerConfetti} />
       </main>
 
