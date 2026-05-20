@@ -56,7 +56,7 @@ const NAV_ITEMS = [
 
 const EDUCATION = [
   {
-    year: '2024 - 2025',
+    year: '2026 - 2027',
     title: 'CPGE ATS',
     subtitle: 'Adaptation Technicien Supérieur — Objectif Grande École de Commerce',
     detail: 'Prochaine étape',
@@ -65,7 +65,7 @@ const EDUCATION = [
     upcoming: true,
   },
   {
-    year: '2023 - 2024',
+    year: '2024 - 2026',
     title: 'BTS NDRC',
     subtitle: 'Négociation et Digitalisation de la Relation Client',
     detail: 'En alternance',
@@ -74,7 +74,7 @@ const EDUCATION = [
     upcoming: false,
   },
   {
-    year: '2022 - 2023',
+    year: '2024',
     title: 'Baccalauréat',
     subtitle: 'Lycée — Les Achards, Vendée',
     detail: '',
