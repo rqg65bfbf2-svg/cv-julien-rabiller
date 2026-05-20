@@ -2012,7 +2012,8 @@ body,
   transform-style: preserve-3d;
 }
 
-.interest-flip-card:hover .interest-flip-inner {
+.interest-flip-card:hover .interest-flip-inner,
+.interest-flip-card.interest-flip-active .interest-flip-inner {
   transform: rotateY(180deg);
 }
 

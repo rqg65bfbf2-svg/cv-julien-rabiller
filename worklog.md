@@ -357,11 +357,11 @@ Stage Summary:
 - Cross-origin warning from Next.js for /_next/* resources via gateway
 - Many animations running simultaneously could impact performance on low-end devices
 - ShareCVButton uses navigator.share which may not be available in all browsers (fallback to clipboard implemented)
-- Interest flip cards show double headings in accessibility tree (front + back face)
+- Interest flip cards show double headings in accessibility tree (front + back face) — now clickable on touch devices
 - Experience tooltip may overlap on mobile viewports
 
 ## Priority Recommendations for Next Phase
-1. Deploy to Vercel for production use (primary goal)
+1. Deploy to Vercel for production use (primary goal — guide provided to user)
 2. Add Open Graph image for social sharing
 3. Add a real profile photo to replace "JR" initials
 4. Performance audit — consider lazy loading canvas animations and reducing particle counts
@@ -370,3 +370,43 @@ Stage Summary:
 7. Consider adding more projects to the Projects section
 8. Add a "Références" or "Recommandations" section if available
 9. Configure `allowedDevOrigins` in next.config for gateway compatibility
+
+---
+Task ID: 11
+Agent: Main Agent (User-requested content modifications)
+Task: Apply all user-requested modifications to CV content
+
+Work Log:
+- Removed "major du BTS Blanc" from About section text and stats
+- Changed About section stats: 5+ Expériences pro (was 3+), 1 Certification obtenue (was 2)
+- Changed stats grid from 2 columns to 3 columns for better desktop harmony
+- Fixed education dates: CPGE ATS 2024-2025 (1 year), BTS NDRC 2023-2024, Baccalauréat 2022-2023
+- Removed "Major du BTS Blanc" from BTS NDRC education detail
+- Added "Contrat Étudiant (alternance)" as second student contract parallel to alternance
+- Renamed existing "Contrat Étudiant" to "Contrat Étudiant (lycée)" for clarity
+- Total experiences now 5 (was 4)
+- Removed "major de mon BTS Blanc" from first motivation card description
+- Removed auto-citation blockquote from motivation section (replaced with neutral statement)
+- Updated project description to "en cours de développement" with preview invitation
+- Changed project link to https://relation-capable.vercel.app/dashboard
+- Changed project status from "En ligne" to "En développement"
+- Changed tooltip from "Site en ligne" to "Aperçu disponible"
+- Updated mock browser URL to relation-capable.vercel.app/dashboard
+- Fixed interest flip cards: added touch/click support via isFlipped state + interest-flip-active CSS class
+- Changed cursor-default to cursor-pointer on interest flip card front face
+- Replaced all LinkedIn URLs with www.linkedin.com/in/julien-rabiller-3513542b2 (contact, FAB, footer)
+- Updated hero badge from "Major BTS Blanc" to "Certification OCI"
+- Updated Quick Facts marquee from "🏆 Major BTS Blanc" to "🏆 Certification OCI Oracle"
+- Updated typewriter phrase from "De BTS Blanc à Grande École" to "D'alternance à Grande École"
+- Updated AchievementBar from "BTS Blanc : 1ère place / Major de la promotion" to "Parcours atypique / Alternance + contrat étudiant en parallèle"
+- All changes verified with agent-browser QA
+- Lint passes, dev server returns 200
+
+Stage Summary:
+- All 7 user-requested modifications applied and verified
+- Interest flip cards now work on touch/mobile devices (click to flip)
+- LinkedIn URLs updated across all 3 locations
+- Project section accurately reflects "in development" status with dashboard link
+- Education dates corrected to match actual timeline
+- Experience section now shows 5 entries including parallel student contract
+- No "major" mentions remain in About or Motivation sections

@@ -56,7 +56,7 @@ const NAV_ITEMS = [
 
 const EDUCATION = [
   {
-    year: '2025 - 2027',
+    year: '2024 - 2025',
     title: 'CPGE ATS',
     subtitle: 'Adaptation Technicien Supérieur — Objectif Grande École de Commerce',
     detail: 'Prochaine étape',
@@ -65,16 +65,16 @@ const EDUCATION = [
     upcoming: true,
   },
   {
-    year: '2024 - 2025',
+    year: '2023 - 2024',
     title: 'BTS NDRC',
     subtitle: 'Négociation et Digitalisation de la Relation Client',
-    detail: 'En alternance — Major du BTS Blanc',
+    detail: 'En alternance',
     icon: GraduationCap,
     highlight: true,
     upcoming: false,
   },
   {
-    year: '2023 - 2024',
+    year: '2022 - 2023',
     title: 'Baccalauréat',
     subtitle: 'Lycée — Les Achards, Vendée',
     detail: '',
@@ -87,20 +87,29 @@ const EDUCATION = [
 const EXPERIENCES = [
   {
     title: 'Alternance — BTS NDRC',
-    period: '2024 - 2025',
-    description: 'Formation en alternance développant des compétences en négociation, relation client et commerce digital. Major du dernier BTS Blanc.',
+    period: '2023 - 2024',
+    description: 'Formation en alternance développant des compétences en négociation, relation client et commerce digital.',
     tags: ['Négociation', 'Relation Client', 'Digital'],
     icon: Briefcase,
     color: 'emerald',
-    achievement: 'Major du BTS Blanc — 1ère place',
+    achievement: 'Expérience en alternance commerce',
   },
   {
-    title: 'Contrat Étudiant',
+    title: 'Contrat Étudiant (alternance)',
+    period: '2023 - 2024',
+    description: 'Contrat étudiant en parallèle de l\'alternance, accumulant une double expérience professionnelle simultanée.',
+    tags: ['Polyvalence', 'Organisation', 'Rigueur'],
+    icon: Target,
+    color: 'amber',
+    achievement: 'Double expérience pro simultanée',
+  },
+  {
+    title: 'Contrat Étudiant (lycée)',
     period: 'Lycée — +1 an',
     description: 'Plus d\'un an en contrat étudiant pendant le lycée, accumulant une première expérience professionnelle significative.',
     tags: ['Polyvalence', 'Adaptabilité', 'Rigueur'],
-    icon: Target,
-    color: 'amber',
+    icon: Coffee,
+    color: 'rose',
     achievement: 'Première expérience pro durable',
   },
   {
@@ -109,7 +118,7 @@ const EXPERIENCES = [
     description: 'Expériences dans différents domaines, démontrant une grande capacité d\'adaptation et de polyvalence.',
     tags: ['Adaptabilité', 'Multi-domaines', 'Autonomie'],
     icon: Rocket,
-    color: 'rose',
+    color: 'cyan',
     achievement: 'Multi-domaines : commerce, service, logistique',
   },
   {
@@ -118,7 +127,7 @@ const EXPERIENCES = [
     description: 'Coach bénévole dans une nouvelle équipe U16 — transmission, leadership et esprit d\'équipe.',
     tags: ['Leadership', 'Pédagogie', 'Esprit d\'équipe'],
     icon: Dumbbell,
-    color: 'cyan',
+    color: 'emerald',
     achievement: 'Transmission & leadership bénévole',
   },
 ]
@@ -176,8 +185,8 @@ const CERTIFICATIONS = [
 const PROJECTS = [
   {
     title: 'Relation-Capable',
-    description: 'Formation digitale conçue pour aider les couples à évoluer ensemble. Projet né d\'une volonté d\'aider mes proches, avec l\'ambition de le déployer pour générer des revenus annexes.',
-    link: 'https://relation-capable.vercel.app',
+    description: 'Formation digitale actuellement en cours de développement, conçue pour aider les couples à évoluer ensemble. Vous pouvez en avoir un avant-goût en visitant le site !',
+    link: 'https://relation-capable.vercel.app/dashboard',
     tags: ['Formation digitale', 'Relations', 'Entrepreneuriat'],
     color: 'emerald',
   },
@@ -196,7 +205,7 @@ const HAWKING_AUTHOR = '— Stephen Hawking'
 
 const TYPEWRITER_PHRASES = [
   'Là où la curiosité rencontre l\'ambition',
-  'De BTS Blanc à Grande École',
+  'D\'alternance à Grande École',
   'Le travail forge le destin',
   'La rigueur est un choix',
 ]
@@ -204,7 +213,7 @@ const TYPEWRITER_PHRASES = [
 const QUICK_FACTS = [
   '🎯 Objectif Grande École',
   '📍 Les Achards, Vendée',
-  '🏆 Major BTS Blanc',
+  '🏆 Certification OCI Oracle',
   '💻 OCI Oracle Certified',
   '🚀 Projet Relation-Capable',
 ]
@@ -666,7 +675,7 @@ function MockBrowserPreview() {
         <div className="mock-browser-dot" style={{ background: '#ff5f57' }} />
         <div className="mock-browser-dot" style={{ background: '#ffbd2e' }} />
         <div className="mock-browser-dot" style={{ background: '#28c840' }} />
-        <div className="mock-browser-url">relation-capable.vercel.app</div>
+        <div className="mock-browser-url">relation-capable.vercel.app/dashboard</div>
       </div>
       <div className="mock-browser-preview relative">
         <div className="absolute inset-0 flex items-center justify-center opacity-30">
@@ -817,7 +826,7 @@ function FloatingActionButton() {
 
   const actions = [
     { icon: Mail, label: 'Email', href: 'mailto:rabillerjulien3@gmail.com', color: 'emerald' },
-    { icon: Linkedin, label: 'LinkedIn', href: 'https://www.linkedin.com/in/julien-rabiller/', color: 'amber', external: true },
+    { icon: Linkedin, label: 'LinkedIn', href: 'https://www.linkedin.com/in/julien-rabiller-3513542b2', color: 'amber', external: true },
     { icon: Phone, label: 'Téléphone', href: 'tel:0767200553', color: 'rose' },
     {
       icon: Download,
@@ -1739,7 +1748,7 @@ function HeroSection() {
             <GraduationCap className="w-3 h-3 mr-1" /> BTS NDRC
           </Badge>
           <Badge variant="secondary" className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 px-3 py-1">
-            <Star className="w-3 h-3 mr-1" /> Major BTS Blanc
+            <Award className="w-3 h-3 mr-1" /> Certification OCI
           </Badge>
           <Badge variant="secondary" className="bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30 px-3 py-1">
             <Target className="w-3 h-3 mr-1" /> CPGE ATS
@@ -1899,8 +1908,8 @@ function AchievementBar() {
           <Trophy className="w-6 h-6 text-amber-500 dark:text-amber-400" />
         </div>
         <div>
-          <h3 className="font-bold text-foreground text-sm">BTS Blanc : 1ère place</h3>
-          <p className="text-xs text-foreground/50">Major de la promotion</p>
+          <h3 className="font-bold text-foreground text-sm">Parcours atypique</h3>
+          <p className="text-xs text-foreground/50">Alternance + contrat étudiant en parallèle</p>
         </div>
       </div>
       <div className="h-3 rounded-full bg-foreground/5 dark:bg-white/5 overflow-hidden">
@@ -1917,9 +1926,8 @@ function AchievementBar() {
 function AboutSection({ activeSection }: { activeSection: string }) {
   const stats = [
     { value: 20, suffix: '', label: 'ans', icon: Calendar, color: 'emerald' },
-    { value: 1, suffix: 'ère', label: 'Major BTS Blanc', icon: Award, color: 'amber' },
-    { value: 3, suffix: '+', label: 'Expériences pro', icon: Briefcase, color: 'rose' },
-    { value: 2, suffix: '', label: 'Certifications', icon: BadgeCheck, color: 'cyan' },
+    { value: 5, suffix: '+', label: 'Expériences pro', icon: Briefcase, color: 'rose' },
+    { value: 1, suffix: '', label: 'Certification obtenue', icon: BadgeCheck, color: 'cyan' },
   ]
 
   const colorClasses: Record<string, { icon: string; hoverGlow: string; bg: string }> = {
@@ -1944,8 +1952,7 @@ function AboutSection({ activeSection }: { activeSection: string }) {
           >
             <p className="text-lg text-foreground/90 leading-relaxed mb-4">
               Étudiant de <span className="text-emerald-500 dark:text-emerald-400 font-semibold highlight-keyword highlight-keyword-emerald">20 ans</span> basé aux Achards en Vendée,
-              je termine actuellement mon <span className="text-amber-500 dark:text-amber-400 font-semibold highlight-keyword highlight-keyword-amber">BTS NDRC en alternance</span>,
-              dont j&apos;ai été <span className="text-rose-500 dark:text-rose-400 font-semibold highlight-keyword highlight-keyword-rose">major du BTS Blanc</span>.
+              je termine actuellement mon <span className="text-amber-500 dark:text-amber-400 font-semibold highlight-keyword highlight-keyword-amber">BTS NDRC en alternance</span>.
             </p>
             <p className="text-lg text-foreground/90 leading-relaxed mb-4">
               Animé par une curiosité insatiable et une ambition de toujours aller plus loin,
@@ -1953,14 +1960,14 @@ function AboutSection({ activeSection }: { activeSection: string }) {
               une <span className="gradient-text font-semibold highlight-keyword highlight-keyword-gradient">grande école de commerce</span>.
             </p>
             <p className="text-foreground/70 leading-relaxed">
-              Mon parcours atypique — alternance, contrats étudiants, emplois saisonniers, coaching —
+              Mon parcours atypique — alternance, contrats étudiants en parallèle, emplois saisonniers, coaching —
               m&apos;a forgé un profil complet, entre rigueur académique et expérience terrain.
             </p>
           </motion.div>
 
           {/* Stats with animated counters + values wheel + achievement */}
           <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               {stats.map((stat, i) => {
                 const colors = colorClasses[stat.color] || colorClasses.emerald
                 return (
@@ -2435,7 +2442,7 @@ function MotivationSection({ activeSection }: { activeSection: string }) {
   const motivations = [
     {
       title: 'Dépasser mes limites',
-      description: 'La CPGE ATS représente le défi académique que je recherche. Après avoir été major de mon BTS Blanc, je suis prêt à franchir un palier d\'exigence supérieur.',
+      description: 'La CPGE ATS représente le défi académique que je recherche. Je suis prêt à franchir un palier d\'exigence supérieur et à donner le meilleur de moi-même.',
       icon: Rocket,
       color: 'emerald',
     },
@@ -2507,13 +2514,10 @@ function MotivationSection({ activeSection }: { activeSection: string }) {
           transition={{ delay: 0.6, duration: 0.6 }}
           className="mt-10 animated-border glass-hover p-8 text-center"
         >
-          <blockquote className="quote-styled">
-            <p className="text-lg text-foreground/70 leading-relaxed italic">
-              Je ne cherche pas la voie facile — je cherche la voie qui me transformera.
-              La CPGE ATS est ce tremplin qui fera de mon ambition une réalité.
-            </p>
-            <footer className="text-emerald-500 dark:text-emerald-400 text-sm font-semibold mt-3">— Julien Rabiller</footer>
-          </blockquote>
+          <p className="text-lg text-foreground/70 leading-relaxed">
+            Mon ambition n\'est pas un choix de circonstance — c\'est une conviction profonde.
+            La CPGE ATS est le tremplin qui me donnera les moyens de ma détermination.
+          </p>
         </motion.div>
 
         {/* Rotating motivational quotes */}
@@ -2550,7 +2554,7 @@ function ProjectsSection({ activeSection }: { activeSection: string }) {
 
             {/* Hover tooltip */}
             <div className="project-tooltip">
-              Site en ligne — Cliquez pour visiter
+              Aperçu disponible — Cliquez pour visiter
             </div>
 
             <div className="flex flex-col md:flex-row items-start gap-5">
@@ -2571,7 +2575,7 @@ function ProjectsSection({ activeSection }: { activeSection: string }) {
                 <div className="flex items-center gap-2 mb-3">
                   <span className="live-dot">
                     <span className="live-dot-circle" />
-                    En ligne
+                    En développement
                   </span>
                 </div>
                 <p className="text-foreground/60 leading-relaxed mb-5 text-base">{project.description}</p>
@@ -2602,6 +2606,7 @@ function ProjectsSection({ activeSection }: { activeSection: string }) {
 // ─── Parallax Interest Card (with 3D flip) ──────────────────────────────────────
 
 function ParallaxInterestCard({ interest, index, scrollYProgress }: { interest: typeof INTERESTS[0]; index: number; scrollYProgress: ReturnType<typeof useScroll>['scrollYProgress'] }) {
+  const [isFlipped, setIsFlipped] = useState(false)
   const colorMap: Record<string, { bg: string; text: string; glow: string }> = {
     emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-500 dark:text-emerald-400', glow: 'hover:glow-emerald' },
     amber: { bg: 'bg-amber-500/15', text: 'text-amber-500 dark:text-amber-400', glow: 'hover:glow-amber' },
@@ -2619,11 +2624,12 @@ function ParallaxInterestCard({ interest, index, scrollYProgress }: { interest: 
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
       transition={{ delay: index * 0.1, duration: 0.4 }}
-      className="interest-flip-card"
+      className={`interest-flip-card ${isFlipped ? 'interest-flip-active' : ''}`}
+      onClick={() => setIsFlipped(!isFlipped)}
     >
       <div className="interest-flip-inner">
         {/* Front face */}
-        <div className={`interest-flip-front animated-border p-5 text-center cursor-default transition-all duration-300 ${colors.glow}`}>
+        <div className={`interest-flip-front animated-border p-5 text-center cursor-pointer transition-all duration-300 ${colors.glow}`}>
           <motion.div
             className={`w-12 h-12 mx-auto rounded-xl ${colors.bg} flex items-center justify-center mb-3`}
             whileHover={{ rotate: [0, -10, 10, -5, 0] }}
@@ -2635,7 +2641,7 @@ function ParallaxInterestCard({ interest, index, scrollYProgress }: { interest: 
           <p className="text-xs text-foreground/50 mt-1 leading-relaxed">{interest.description}</p>
         </div>
         {/* Back face */}
-        <div className={`interest-flip-back animated-border p-5 text-center ${colors.glow}`} aria-hidden="true">
+        <div className={`interest-flip-back animated-border p-5 text-center ${colors.glow}`}>
           <div className={`w-10 h-10 mx-auto rounded-xl ${colors.bg} flex items-center justify-center mb-2`}>
             <interest.icon className={`w-5 h-5 ${colors.text}`} />
           </div>
@@ -2790,7 +2796,7 @@ function ContactSection({ onConfetti, activeSection }: { onConfetti: () => void;
           </motion.a>
 
           <motion.a
-            href="https://www.linkedin.com/in/julien-rabiller/"
+            href="https://www.linkedin.com/in/julien-rabiller-3513542b2"
             target="_blank"
             rel="noopener noreferrer"
             initial={{ opacity: 0, y: 20 }}
@@ -2891,7 +2897,7 @@ function Footer() {
           <a href="mailto:rabillerjulien3@gmail.com" className="p-2 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-emerald-500 transition-colors" aria-label="Email">
             <Mail className="w-4 h-4" />
           </a>
-          <a href="https://www.linkedin.com/in/julien-rabiller/" target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-amber-500 transition-colors" aria-label="LinkedIn">
+          <a href="https://www.linkedin.com/in/julien-rabiller-3513542b2" target="_blank" rel="noopener noreferrer" className="p-2 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-amber-500 transition-colors" aria-label="LinkedIn">
             <Linkedin className="w-4 h-4" />
           </a>
           <a href="tel:0767200553" className="p-2 rounded-lg hover:bg-foreground/5 text-foreground/40 hover:text-rose-500 transition-colors" aria-label="Téléphone">
