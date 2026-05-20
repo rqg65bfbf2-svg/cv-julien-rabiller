@@ -87,7 +87,7 @@ const EDUCATION = [
 const EXPERIENCES = [
   {
     title: 'Alternance — BTS NDRC',
-    period: '2023 - 2024',
+    period: '2024 - 2026',
     description: 'Formation en alternance développant des compétences en négociation, relation client et commerce digital.',
     tags: ['Négociation', 'Relation Client', 'Digital'],
     icon: Briefcase,
@@ -96,7 +96,7 @@ const EXPERIENCES = [
   },
   {
     title: 'Contrat Étudiant (alternance)',
-    period: '2023 - 2024',
+    period: 'Plusieurs mois',
     description: 'Contrat étudiant en parallèle de l\'alternance, accumulant une double expérience professionnelle simultanée.',
     tags: ['Polyvalence', 'Organisation', 'Rigueur'],
     icon: Target,
